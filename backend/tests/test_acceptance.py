@@ -178,6 +178,7 @@ def test_conformance_omitted_and_out_of_order():
     c = engine.conformance(p.events, demo.DEMO_MODEL)
     kinds = {v["activities"][2] + str(len(v["activities"])): {d["type"] for d in v["deviations"]} for v in c["variants"]}
     assert kinds["Fulfill4"] == {"required_step_not_logged"} and kinds["Fulfill5"] == {"out_of_order"}
+    assert c["cross_check"]["costs_agree"] in (True, None)
     assert c["required_steps_with_missing_log"] == ["Approve"] and c["conforming_cases"]["value"] == 0
 
 
@@ -222,16 +223,27 @@ def test_followup_projection_error(fixture):
     assert c["abs_pct_error"]["value"] == pytest.approx(0.2)
 
 
-def test_builtin_miner_matches_pm4py(fixture, monkeypatch):
-    """docs/licensing.md: the graph and variants do not depend on the AGPL library."""
-    monkeypatch.setenv("FLOWMIND_MINER", "builtin")
-    b = engine.analyze(fixture[1].events, ["Close"])
-    a = fixture[2]
-    assert b["miner"] == "builtin" and a["miner"] == "pm4py"
-    for key in ("variants", "edges", "rework", "per_case", "cases"):
-        def strip(o):
-            return __import__("json").dumps(o, sort_keys=True, default=str).replace("builtin", "X").replace("pm4py", "X")
-        assert strip(a[key]) == strip(b[key])
+def test_alignment_against_hand_prepared_expectations():
+    """Expected costs worked out by hand: each is the minimum number of insertions/deletions."""
+    steps = demo.DEMO_MODEL["steps"]
+    opt = [dict(s, required=(s["activity"] != "Verify")) for s in steps]
+    R, V, A, F, C = (s["activity"] for s in steps)
+    cases = [((R, V, A, F, C), steps, 0), ((R, V, A, V, A, F, C), steps, 2), ((R, V, F, C), steps, 1),
+             ((R, V, F, A, C), steps, 2), ((), steps, 5), ((C, F, A, V, R), steps, 8), (("Audit",), steps, 6),
+             ((R, A, F, C), opt, 0), ((R, A, F, C), steps, 1), ((R, V, V, A, F, C), opt, 1)]
+    for trace, model, want in cases:
+        moves, cost = engine.align(trace, model)
+        assert cost == want, (trace, cost, want)
+        assert [a for a, _ in moves if a != ">>"] == list(trace)
+    r4 = engine._r4pm_costs([c[0] for c in cases[:7] if c[0]], steps)
+    if r4 is not None:  # independent engine agrees wherever it is installed
+        assert r4 == [c[2] for c in cases[:7] if c[0]]
+
+
+def test_no_pm4py_dependency():
+    import pathlib
+    src = "".join(p.read_text() for p in pathlib.Path(engine.__file__).parent.glob("*.py"))
+    assert "import pm4py" not in src
 
 
 def test_tied_cases_quarantined_and_counts_stable_across_reloads():

@@ -1,4 +1,4 @@
-"""Process mining calculations. PM4Py does discovery and alignment; arithmetic is plain Python.
+"""Process mining calculations. Discovery is an in-house trace scan; conformance is an optimal alignment (see conformance()).
 
 Every number returned is tagged with its epistemic kind (see schemas.Q): `observed` values are counts
 of logged events, `calculated` values are derived from them by a stated formula. Nothing in this
@@ -7,7 +7,6 @@ module estimates or simulates.
 from __future__ import annotations
 
 import statistics
-import warnings
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime
@@ -71,29 +70,6 @@ def build_cases(events: list[Ev], end_activities: list[str]) -> list[Case]:
     return cases
 
 
-def _pm4py_frame(cases: list[Case]):
-    import pandas as pd
-
-    rows = [
-        {"case:concept:name": c.alias, "concept:name": e.activity, "time:timestamp": e.ts}
-        for c in cases
-        for e in c.events
-    ]
-    df = pd.DataFrame(rows, columns=["case:concept:name", "concept:name", "time:timestamp"])
-    df["time:timestamp"] = pd.to_datetime(df["time:timestamp"], utc=True)
-    return df
-
-
-def _pm4py():
-    warnings.filterwarnings("ignore")
-    import contextlib
-    import io
-
-    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-        import pm4py
-    return pm4py
-
-
 def variant_id(trace: tuple[str, ...]) -> str:
     import hashlib
 
@@ -107,17 +83,7 @@ def analyze(events: list[Ev], end_activities: list[str], focus_activity: str | N
     Extra case-hours for that case = time from the first to the last completion of A, i.e. the span
     of the loop. It is elapsed case time, not labour time and not a cost.
     """
-    # PM4Py (AGPL-3.0) is the default miner. FLOWMIND_MINER=builtin, or PM4Py being absent, uses the
-    # in-house trace scan for the graph and variants instead; see docs/licensing.md.
-    import os
-
-    pm4py = None
-    if os.environ.get("FLOWMIND_MINER", "pm4py") != "builtin":
-        try:
-            pm4py = _pm4py()
-        except ImportError:
-            pm4py = None
-    miner = "pm4py" if pm4py else "builtin"
+    miner = "flowmind trace scan"
     assumed_end = False
     if not end_activities:
         end_activities = infer_end_activities(events)
@@ -128,27 +94,16 @@ def analyze(events: list[Ev], end_activities: list[str], focus_activity: str | N
     quar = [c for c in cases if c.status == "quarantined"]
     n = len(done)
 
-    # --- PM4Py discovery on completed cases
+    # --- directly-follows graph and variants on completed cases
     dfg, starts, ends_ = ({}, {}, {})
     variants_pm = {}
-    model_text = ""
-    if n and pm4py is None:
-        for c in done:
-            t = c.trace
-            variants_pm[t] = variants_pm.get(t, 0) + 1
-            starts[t[0]] = starts.get(t[0], 0) + 1
-            ends_[t[-1]] = ends_.get(t[-1], 0) + 1
-            for x, y in zip(t, t[1:], strict=False):
-                dfg[(x, y)] = dfg.get((x, y), 0) + 1
-        model_text = "(process-tree discovery needs PM4Py)"
-    elif n:
-        df = _pm4py_frame(done)
-        dfg, starts, ends_ = pm4py.discover_dfg(df)
-        variants_pm = pm4py.get_variants(df)
-        try:
-            model_text = str(pm4py.discover_process_tree_inductive(df))
-        except Exception as e:  # discovery of the model is informative, never blocking
-            model_text = f"(inductive miner unavailable: {type(e).__name__})"
+    for c in done:
+        t = c.trace
+        variants_pm[t] = variants_pm.get(t, 0) + 1
+        starts[t[0]] = starts.get(t[0], 0) + 1
+        ends_[t[-1]] = ends_.get(t[-1], 0) + 1
+        for x, y in zip(t, t[1:], strict=False):
+            dfg[(x, y)] = dfg.get((x, y), 0) + 1
 
     # --- waits per edge and back-edge detection, computed from traces
     edge_waits: dict[tuple[str, str], list[float]] = defaultdict(list)
@@ -251,7 +206,6 @@ def analyze(events: list[Ev], end_activities: list[str], focus_activity: str | N
         "edges": edges,
         "start_activities": {k: int(v) for k, v in starts.items()},
         "end_activity_counts": {k: int(v) for k, v in ends_.items()},
-        "discovered_model": {"kind": "calculated", "algorithm": "pm4py inductive miner (process tree)", "tree": model_text},
         "rework": {
             "activity": focus,
             "affected_cases": q("observed", len(affected), "cases", f"cases with more than one '{focus}' completion"),
@@ -265,7 +219,7 @@ def analyze(events: list[Ev], end_activities: list[str], focus_activity: str | N
 
 
 def recount_independent(events: list[Ev], end_activities: list[str]) -> dict:
-    """Second implementation used by the verifier: no PM4Py, no shared helpers beyond case assembly."""
+    """Second implementation used by the validator: Counter-based, shares only case assembly."""
     cases = [c for c in build_cases(events, end_activities) if c.status == "completed"]
     var = Counter(c.trace for c in cases)
     edge = Counter()
@@ -290,97 +244,151 @@ def case_trace(events: list[Ev], alias: str) -> list[dict]:
 
 
 # ---------------------------------------------------------------- conformance
-def model_tree(spec: dict) -> str:
-    parts = []
-    for s in spec["steps"]:
-        name = s["activity"].replace("'", "")
-        parts.append(f"'{name}'" if s.get("required", True) else f"X( '{name}', tau )")
-    return "->( " + ", ".join(parts) + " )" if len(parts) > 1 else parts[0]
-
-
 def validate_model_spec(spec: dict) -> list[str]:
     errs = []
     steps = spec.get("steps") or []
     if not steps:
         errs.append("model needs at least one step")
     names = [s.get("activity", "") for s in steps]
-    if any(not n or "'" in n for n in names):
-        errs.append("step names must be non-empty and contain no quote")
+    if any(not n for n in names):
+        errs.append("step names must be non-empty")
     if len(set(names)) != len(names):
         errs.append("each activity may appear once; loops are deviations by definition in this model")
     return errs
 
 
+def align(trace: tuple[str, ...], steps: list[dict]) -> tuple[list[tuple[str, str]], int]:
+    """Optimal alignment of a trace against a sequence model with optional steps (unit costs).
+
+    Exact dynamic programme over (trace position, model position). Skipping an optional step is free.
+    Optimal alignments are not unique; ties resolve as synchronous > model move > log move so the
+    explanation is stable.
+    """
+    n, m = len(trace), len(steps)
+    inf = 10**9
+    f = [[inf] * (m + 1) for _ in range(n + 1)]
+    f[n][m] = 0
+    for i in range(n, -1, -1):
+        for j in range(m, -1, -1):
+            if i == n and j == m:
+                continue
+            best = inf
+            if i < n and j < m and trace[i] == steps[j]["activity"]:
+                best = min(best, f[i + 1][j + 1])
+            if j < m:
+                best = min(best, f[i][j + 1] + (1 if steps[j].get("required", True) else 0))
+            if i < n:
+                best = min(best, f[i + 1][j] + 1)
+            f[i][j] = best
+    moves, i, j = [], 0, 0
+    while i < n or j < m:
+        if i < n and j < m and trace[i] == steps[j]["activity"] and f[i + 1][j + 1] == f[i][j]:
+            moves.append((trace[i], trace[i]))
+            i, j = i + 1, j + 1
+        elif j < m and f[i][j + 1] + (1 if steps[j].get("required", True) else 0) == f[i][j]:
+            if steps[j].get("required", True):
+                moves.append((">>", steps[j]["activity"]))
+            j += 1
+        else:
+            moves.append((trace[i], ">>"))
+            i += 1
+    return moves, f[0][0]
+
+
+def _r4pm_costs(traces: list[tuple[str, ...]], steps: list[dict]) -> list[int] | None:
+    """Cross-check with r4pm (MIT/Apache-2.0) A* alignments on the equivalent Petri net, if installed."""
+    try:
+        from r4pm import conformance as rc
+    except ImportError:
+        return None
+    trans = []
+    for i, s in enumerate(steps):
+        trans.append({"label": s["activity"], "name": f"t{i}", "inputs": [[i, 1]], "outputs": [[i + 1, 1]]})
+        if not s.get("required", True):
+            trans.append({"label": None, "name": f"skip{i}", "inputs": [[i, 1]], "outputs": [[i + 1, 1]]})
+    net = {"places": [{"name": f"p{i}"} for i in range(len(steps) + 1)], "transitions": trans,
+           "initial_marking": {"0": 1}, "final_marking": {str(len(steps)): 1}}
+    try:
+        res = rc.alignments([list(t) for t in traces], net, num_threads=1, progress=False)
+        return [int(r["cost"]) for r in res]
+    except Exception:
+        return None
+
+
 def conformance(events: list[Ev], spec: dict) -> dict:
-    """Alignment-based conformance (PM4Py) of each observed variant against the reviewed model.
+    """Alignment-based conformance of each observed variant against the reviewed model.
 
     A model move on a required step means the step was *not logged*. That is an observation about the
     log; whether the step was actually skipped is a human finding recorded separately.
     """
-    pm4py = _pm4py()
-    ends = spec.get("end_activities") or [spec["steps"][-1]["activity"]]
+    steps = spec["steps"]
+    ends = spec.get("end_activities") or [steps[-1]["activity"]]
     cases = build_cases(events, ends)
     done = [c for c in cases if c.status == "completed"]
-    required = {s["activity"] for s in spec["steps"] if s.get("required", True)}
-    tree = pm4py.parse_process_tree(model_tree(spec))
-    net, im, fm = pm4py.convert_to_petri_net(tree)
+    required = {s["activity"] for s in steps if s.get("required", True)}
+    names = [s["activity"] for s in steps]
     by_var: dict[tuple, list[Case]] = defaultdict(list)
     for c in done:
         by_var[c.trace].append(c)
+    ordered = sorted(by_var.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    r4 = _r4pm_costs([t for t, _ in ordered], steps)
     out_variants = []
     dev_types: dict[str, dict] = {}
     conforming = 0
-    import contextlib
-    import io
-
-    import pandas as pd
-
-    for trace, cs in sorted(by_var.items(), key=lambda kv: -len(kv[1])):
-        df = pd.DataFrame({"case:concept:name": ["v"] * len(trace), "concept:name": list(trace),
-                           "time:timestamp": pd.date_range("2000-01-01", periods=len(trace), freq="h", tz="UTC")})
-        with contextlib.redirect_stderr(io.StringIO()):
-            al = pm4py.conformance_diagnostics_alignments(df, net, im, fm)[0]
-        moves = [(a, b) for a, b in al["alignment"] if not (a == ">>" and b is None) and b is not None]
+    agree = True
+    for k, (trace, cs) in enumerate(ordered):
+        moves, cost = align(trace, steps)
+        if r4 is not None and r4[k] != cost:
+            agree = False
         log_only = [a for a, b in moves if b == ">>"]
         model_only = [b for a, b in moves if a == ">>"]
+        cnt = Counter(trace)
         devs = []
         for act in sorted(set(log_only) & set(model_only)):
-            devs.append({"type": "out_of_order", "activity": act})
+            devs.append({"type": "out_of_order", "activity": act,
+                         "explanation": f"'{act}' was logged, but not at its place in the reviewed order."})
         for act in sorted(set(model_only) - set(log_only)):
-            devs.append({"type": "required_step_not_logged" if act in required else "optional_step_not_logged", "activity": act})
+            devs.append({"type": "required_step_not_logged", "activity": act,
+                         "explanation": f"No '{act}' event exists in the log for these cases. The log cannot say whether the step was skipped or just not recorded."})
         for act in sorted(set(log_only) - set(model_only)):
-            devs.append({"type": "repeated_step" if Counter(trace)[act] > 1 and act in {s["activity"] for s in spec["steps"]} else "unmodelled_step", "activity": act})
-        devs = [d for d in devs if d["type"] != "optional_step_not_logged"]
-        ok = not devs
+            if act in names and cnt[act] > 1:
+                devs.append({"type": "repeated_step", "activity": act,
+                             "explanation": f"'{act}' was logged {cnt[act]} times; the reviewed model allows one."})
+            else:
+                devs.append({"type": "unmodelled_step", "activity": act,
+                             "explanation": f"'{act}' is not part of the reviewed model."})
+        ok = cost == 0
         if ok:
             conforming += len(cs)
         for d in devs:
-            key = f"{d['type']}:{d['activity']}"
-            t = dev_types.setdefault(key, {"type": d["type"], "activity": d["activity"], "cases": 0, "examples": []})
+            t = dev_types.setdefault(f"{d['type']}:{d['activity']}", {"type": d["type"], "activity": d["activity"], "cases": 0, "examples": [], "explanation": d["explanation"]})
             t["cases"] += len(cs)
             t["examples"] = (t["examples"] + [c.alias for c in cs])[:5]
-        steps = [s["activity"] for s in spec["steps"]]
-        cnt = Counter(trace)
+        denom = len(trace) + len(required)
         out_variants.append({
             "id": variant_id(trace), "activities": list(trace), "cases": len(cs), "conforming": ok,
-            "fitness": q("calculated", float(al["fitness"]), "ratio", "pm4py alignment fitness"),
+            "cost": q("calculated", cost, "moves", "optimal alignment cost, unit costs"),
+            "fitness": q("calculated", 1.0 - cost / denom if denom else 1.0, "ratio", "1 - cost / (trace length + required steps)"),
             "deviations": devs,
             "alignment": [{"log": a, "model": b} for a, b in moves],
-            "step_marks": {s: ("ok" if cnt[s] == 1 else "missing" if cnt[s] == 0 else "repeat") for s in steps},
+            "step_marks": {s: ("ok" if cnt[s] == 1 else "missing" if cnt[s] == 0 else "repeat") for s in names},
             "example_cases": [c.alias for c in cs[:5]],
         })
     n = len(done)
-    approval_guard = [s for s in required if any(d["type"] == "required_step_not_logged" and d["activity"] == s for v in out_variants for d in v["deviations"])]
+    missing_req = sorted({d["activity"] for v in out_variants for d in v["deviations"] if d["type"] == "required_step_not_logged"})
     return {
-        "model_tree": model_tree(spec),
-        "algorithm": "pm4py alignments on a Petri net converted from the reviewed process tree",
+        "algorithm": "in-house optimal alignment (dynamic programme) on a sequence model with optional steps",
+        "cross_check": {"engine": "r4pm A* alignments" if r4 is not None else None,
+                        "costs_agree": agree if r4 is not None else None,
+                        "note": None if r4 is not None else "r4pm not installed; no cross-check was run"},
+        "model_steps": steps,
         "completed_cases": q("observed", n, "cases", "completed cases"),
-        "conforming_cases": q("calculated", conforming, "cases", "cases whose variant aligns with zero deviations"),
+        "conforming_cases": q("calculated", conforming, "cases", "cases whose variant aligns with zero cost"),
         "case_coverage": q("calculated", conforming / n if n else 0.0, "ratio", "conforming / completed"),
         "variants": out_variants,
-        "deviation_types": sorted(dev_types.values(), key=lambda d: -d["cases"]),
+        "deviation_types": sorted(dev_types.values(), key=lambda d: (-d["cases"], d["type"], d["activity"])),
         "required_steps": sorted(required),
-        "required_steps_with_missing_log": sorted(approval_guard),
+        "required_steps_with_missing_log": missing_req,
         "incomplete_cases_excluded": sum(1 for c in cases if c.status == "incomplete"),
         "quarantined_cases_excluded": sum(1 for c in cases if c.status == "quarantined"),
         "note": "'required_step_not_logged' is a fact about the event log. It becomes 'verified noncompliance' only through a recorded human finding.",

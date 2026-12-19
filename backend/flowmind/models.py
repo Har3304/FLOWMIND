@@ -244,3 +244,31 @@ class Idempotency(Base):
     endpoint: Mapped[str] = mapped_column(String(60), primary_key=True)
     response: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class Scenario(Base):
+    """A saved, versioned intervention assumption."""
+
+    __tablename__ = "scenarios"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    version_no: Mapped[int] = mapped_column(Integer)
+    policy: Mapped[dict] = mapped_column(JSON)
+    created_by: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class ProjectionRecord(Base):
+    """Projection versus a later observed period, stored as one record with its error and caveats."""
+
+    __tablename__ = "projection_records"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), index=True)
+    run_id: Mapped[str] = mapped_column(String(32))
+    baseline_version_id: Mapped[str] = mapped_column(String(32))
+    followup_version_id: Mapped[str] = mapped_column(String(32))
+    policy: Mapped[dict] = mapped_column(JSON)
+    comparison: Mapped[dict] = mapped_column(JSON)
+    confounders: Mapped[list] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
