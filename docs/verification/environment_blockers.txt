@@ -1,0 +1,6 @@
+checked 2026-12-19T18:01:54Z
+docker: daemon unavailable (client present)
+postgresql: no server binary (psql client only)
+provider credentials in environment: 0
+windows / powershell: not available
+ollama: not installed

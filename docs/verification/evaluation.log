@@ -1,0 +1,20 @@
+# command: python scripts/evaluate.py receipt.xes
+# started: 2026-12-19T18:01:48Z
+# commit: 8a6b81a
+# python: Python 3.13.18 | node: v22.23.5 | os: Linux 6.18.44-fc-v3140
+structure match 35 / 35 {'sequence': 5, 'choice': 5, 'parallel': 5, 'loop': 5, 'optional': 5, 'claims': 5, 'onboarding': 5}
+discovery valid accepted [186, 186] invalid rejected [1090, 1090]
+dfg baseline valid accepted [186, 186] invalid rejected [1034, 1090]
+variants exact 35 raw-count exact 0 / 35
+conformance verdict [1276, 1276] kind [948, 1090] rework exact 35
+deterministic action 30 cause 20 / 40 {'loop': 10, 'none': 10, 'slow_step': 0, 'cohort': 0}
+baseline action 40 cause 20 / 40 {'loop': 10, 'none': 10, 'slow_step': 0, 'cohort': 0}
+agentic action 40 cause 39 / 40 {'loop': 10, 'none': 9, 'slow_step': 10, 'cohort': 10}
+agentic ms median 7.584808000046905 steps [8, 9, 10, 12]
+sim APE mean 0.2400324081311953 no-change 0.9392462667423486 n 20
+public {'completed': 828, 'incomplete': 606, 'quarantined': 0, 'total': 1434} variants 33 {} dfg [403, 414]
+  noise 0.0 {'seq': 5, 'and': 3, 'loop': 4, 'opt': 7, 'xor': 1} holdout fit [404, 414] prec 0.5463485703879075 0.0s
+  noise 0.2 {'seq': 3, 'loop': 2, 'opt': 5, 'xor': 1} holdout fit [352, 414] prec 0.827688651218063 0.0s
+  noise 0.5 {'seq': 4, 'loop': 2, 'xor': 2, 'opt': 3} holdout fit [352, 414] prec 0.8136471604405096 0.0s
+  investigation {'seconds': 0.06446320000009109, 'steps': ['profile_data', 'request_evidence', 'discover_process', 'rank_bottlenecks', 'test_hypothesis:loop_wait', 'test_hypothesis:slow_step', 'test_hypothesis:cohort', 'test_hypothesis:period', 'test_hypothesis:workload', 'validate_numbers'], 'hypotheses': {'H-loop_wait': 'refuted', 'H-slow_step': 'supported', 'H-cohort': 'inconclusive', 'H-period': 'supported', 'H-workload': 'refuted'}, 'decision': 'investigate_other_cause', 'evidence_requests': ['42% of cases are excluded (incomplete or ambiguous order). Resolve or complete them before relying on shares.', 'Case attributes (customer type, order size, channel) are needed to rule out a cohort effect.'], 'rework_activity': 'T07-2 Draft intern advice aspect 2', 'affected_share': 0.006038647342995169}
+# exit code: 0

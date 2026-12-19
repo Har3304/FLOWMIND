@@ -1,45 +1,65 @@
 {
- "commit": "0102df6",
+ "commit": "8a6b81a",
  "counts": {
   "all": {
-   "N": 90,
-   "I": 79,
-   "V": 74,
-   "partial": 8,
+   "N": 147,
+   "I": 129,
+   "V": 117,
+   "partial": 15,
    "missing": 3,
    "failed": 1,
+   "blocked": 6,
+   "not_run": 13
+  },
+  "original 90": {
+   "N": 90,
+   "I": 81,
+   "V": 76,
+   "partial": 7,
+   "missing": 2,
+   "failed": 1,
+   "blocked": 3,
+   "not_run": 6
+  },
+  "added 19 Dec (advanced brief)": {
+   "N": 57,
+   "I": 48,
+   "V": 41,
+   "partial": 8,
+   "missing": 1,
+   "failed": 0,
    "blocked": 3,
    "not_run": 7
   },
   "critical": {
-   "N": 21,
-   "I": 21,
-   "V": 21,
+   "N": 33,
+   "I": 32,
+   "V": 30,
    "partial": 0,
-   "missing": 0,
+   "missing": 1,
    "failed": 0,
    "blocked": 0,
-   "not_run": 0
+   "not_run": 3
   },
   "core": {
-   "N": 64,
-   "I": 56,
-   "V": 52,
-   "partial": 5,
-   "missing": 3,
+   "N": 106,
+   "I": 91,
+   "V": 83,
+   "partial": 13,
+   "missing": 2,
    "failed": 1,
-   "blocked": 2,
-   "not_run": 6
+   "blocked": 5,
+   "not_run": 8
   },
   "enhancement": {
-   "N": 5,
-   "I": 2,
-   "V": 1,
-   "partial": 3,
+   "N": 8,
+   "I": 6,
+   "V": 4,
+   "partial": 2,
    "missing": 0,
    "failed": 0,
    "blocked": 1,
-   "not_run": 1
+   "not_run": 2
   }
  },
  "requirements": [
@@ -202,11 +222,11 @@
    "section": "3",
    "priority": "core",
    "requirement": "Discover process models (e.g. inductive miner)",
-   "implementation": "missing",
-   "verification": "not run",
-   "environment": "\u2014",
-   "evidence": "docs/licensing.md",
-   "limitation": "Dropped with PM4Py; r4pm offers it but is not integrated"
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "unit + synthetic evaluation",
+   "evidence": "backend/tests/test_acceptance.py::test_discovery_recovers_known_structures; scripts/evaluate.py",
+   "limitation": "Inductive Miner via r4pm; duplicate labels, inclusive choice and interleaving unsupported"
   },
   {
    "id": "R-028",
@@ -227,8 +247,8 @@
    "implementation": "implemented",
    "verification": "pass",
    "environment": "unit + r4pm cross-check",
-   "evidence": "backend/tests/test_acceptance.py::test_alignment_against_hand_prepared_expectations; test_conformance_omitted_and_out_of_order",
-   "limitation": "Model class limited to a sequence with optional steps"
+   "evidence": "backend/tests/test_acceptance.py::test_alignment_against_hand_prepared_expectations; test_conformance_omitted_and_out_of_order; backend/tests/test_acceptance.py::test_tree_conformance_hand_prepared_expectations",
+   "limitation": "Sequence and tree models; tree alignments depend on r4pm"
   },
   {
    "id": "R-030",
@@ -250,7 +270,7 @@
    "verification": "pass",
    "environment": "local",
    "evidence": ".backend/alembic/versions/0001_schema_v1.py; applied at every test start",
-   "limitation": "One migration; downgrade never run"
+   "limitation": "Two migrations; upgrade, downgrade to 0001 and upgrade again were run once on SQLite"
   },
   {
    "id": "R-032",
@@ -316,7 +336,7 @@
    "verification": "pass",
    "environment": "API",
    "evidence": "runs.ROLES; backend/tests/test_api.py::test_surface_import_to_report",
-   "limitation": "Tool permissions are declared, not enforced; step outputs have no formal schema validation"
+   "limitation": "Run-pipeline tool permissions are declared, not enforced; the investigation layer does enforce its tool registry"
   },
   {
    "id": "R-041",
@@ -400,11 +420,11 @@
    "section": "4",
    "priority": "enhancement",
    "requirement": "Model used for ambiguous requirements, investigation planning, evidence-backed recommendations",
-   "implementation": "partial",
+   "implementation": "implemented",
    "verification": "pass",
    "environment": "mocked provider",
-   "evidence": "runs.s_optimise",
-   "limitation": "Only one short explanation per run; mapping and planning are rule-based"
+   "evidence": "backend/tests/test_security_agent.py::test_model_planner_chooses_tools_and_numbers_stay_deterministic; test_model_planner_is_fenced",
+   "limitation": "Model planning verified with a scripted mock only; see R-229 for the live requirement"
   },
   {
    "id": "R-050",
@@ -587,11 +607,11 @@
    "section": "5",
    "priority": "core",
    "requirement": "Keyboard use, visible focus, non-colour cues, chart data tables, 4.5:1 text, touch targets",
-   "implementation": "implemented",
+   "implementation": "partial",
    "verification": "pass",
    "environment": "browser",
    "evidence": "backend/tests/test_browser.py::test_keyboard_focus_presenter_ask_and_states; DOM contrast audit in theme_matrix",
-   "limitation": "Target check is 30 px minimum height; no screen-reader test"
+   "limitation": "Small buttons are 32 px high and the check used a 30 px floor; no screen-reader test. Previously classed as fully implemented"
   },
   {
    "id": "R-067",
@@ -767,7 +787,7 @@
    "verification": "not run",
    "environment": "\u2014",
    "evidence": "\u2014",
-   "limitation": "No credentials supplied; live behaviour untested"
+   "limitation": "No credentials supplied; live behaviour untested (unchanged)"
   },
   {
    "id": "R-085",
@@ -810,8 +830,8 @@
    "implementation": "implemented",
    "verification": "pass",
    "environment": "API",
-   "evidence": "backend/tests/test_api.py::test_guessing_ids_and_tenant_isolation; test_roles_and_presenter_redaction",
-   "limitation": "Route coverage is by sampled paths, not an exhaustive sweep of all 39"
+   "evidence": "backend/tests/test_api.py::test_guessing_ids_and_tenant_isolation; test_roles_and_presenter_redaction; backend/tests/test_security_agent.py::test_every_workspace_route_refuses_another_tenant",
+   "limitation": ""
   },
   {
    "id": "R-089",
@@ -939,11 +959,11 @@
    "section": "9",
    "priority": "core",
    "requirement": "Reference 2: matched distributions, editable assumptions, scenario results, map comparison, sample-case table",
-   "implementation": "partial",
+   "implementation": "implemented",
    "verification": "pass",
    "environment": "browser",
-   "evidence": "pages.tsx Decision",
-   "limitation": "No before/after process-map comparison, no box plot, no per-case drilldown table in the lab"
+   "evidence": "backend/tests/test_browser.py::test_investigation_maps_boxplot_case_table_and_model_views",
+   "limitation": "Box plot shows five-number summary, no outlier points; no cohort selector"
   },
   {
    "id": "R-112",
@@ -1032,6 +1052,633 @@
    "environment": "local",
    "evidence": "docs/licensing.md",
    "limitation": "Its bundled Rust dependency list was not reviewed line by line"
+  },
+  {
+   "id": "R-201",
+   "section": "P1",
+   "priority": "critical",
+   "requirement": "Automatic model discovery without PM4Py: sequences, branches, parallel, loops, optional steps, multiple valid paths",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "unit + synthetic",
+   "evidence": "backend/tests/test_acceptance.py::test_discovery_recovers_known_structures; scripts/evaluate.py (35/35 structures)",
+   "limitation": "Clean synthetic logs; on the public log precision is 0.55 at noise 0"
+  },
+  {
+   "id": "R-202",
+   "section": "P1",
+   "priority": "core",
+   "requirement": "Discovered models validated against independently prepared logs and expected structures",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "synthetic",
+   "evidence": "hand-written logs in the test; hand-written trees and an independent oracle in scripts/evaluate.py",
+   "limitation": "Same author wrote the oracle and the product"
+  },
+  {
+   "id": "R-203",
+   "section": "P1",
+   "priority": "core",
+   "requirement": "Unsupported structures documented",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "document review",
+   "evidence": "backend/flowmind/ptree.py docstring; docs/evaluation-report.md",
+   "limitation": ""
+  },
+  {
+   "id": "R-204",
+   "section": "P1",
+   "priority": "critical",
+   "requirement": "PM4Py prohibition kept; imported dependency licences audited",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "clean virtualenv",
+   "evidence": "backend/tests/test_acceptance.py::test_no_pm4py_dependency; docs/licensing.md",
+   "limitation": "r4pm is now a required dependency; its bundled Rust dependency list was not reviewed line by line"
+  },
+  {
+   "id": "R-211",
+   "section": "P2",
+   "priority": "critical",
+   "requirement": "Conformance against reviewed models with branches, loops, optional and parallel steps",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "unit + synthetic",
+   "evidence": "backend/tests/test_acceptance.py::test_tree_conformance_hand_prepared_expectations",
+   "limitation": "Each activity may appear once in a model"
+  },
+  {
+   "id": "R-212",
+   "section": "P2",
+   "priority": "core",
+   "requirement": "Detect missing mandatory, unexpected, mis-ordered and repeated activities; recognise valid alternative paths",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "unit + synthetic",
+   "evidence": "same test; evaluation: verdict 1276/1276, deviation kind 948/1090",
+   "limitation": "Deviation kind is right for 87.0% of labelled synthetic cases, not all"
+  },
+  {
+   "id": "R-213",
+   "section": "P2",
+   "priority": "core",
+   "requirement": "Incomplete traces and data-quality ambiguities handled in conformance",
+   "implementation": "partial",
+   "verification": "pass",
+   "environment": "unit",
+   "evidence": "conformance reports excluded incomplete and quarantined counts",
+   "limitation": "Incomplete cases are excluded and listed, not checked as valid prefixes"
+  },
+  {
+   "id": "R-214",
+   "section": "P2",
+   "priority": "core",
+   "requirement": "Fitness and precision calculated and explained",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "unit",
+   "evidence": "conformance log_fitness and precision (r4pm); per-path alignment view",
+   "limitation": ""
+  },
+  {
+   "id": "R-215",
+   "section": "P2",
+   "priority": "core",
+   "requirement": "Independently specified expected results; fixtures cross-checked against r4pm",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "unit",
+   "evidence": "backend/tests/test_acceptance.py::test_alignment_against_hand_prepared_expectations; test_tree_conformance_hand_prepared_expectations",
+   "limitation": "For tree models r4pm is the engine, so the hand-prepared expectations are the only independent check"
+  },
+  {
+   "id": "R-216",
+   "section": "P2",
+   "priority": "critical",
+   "requirement": "Missing log evidence kept distinct from confirmed noncompliance",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "unit + browser",
+   "evidence": "deviation type required_step_not_logged plus reviewer findings",
+   "limitation": ""
+  },
+  {
+   "id": "R-221",
+   "section": "P3",
+   "priority": "core",
+   "requirement": "Interpret natural-language business objectives",
+   "implementation": "partial",
+   "verification": "pass",
+   "environment": "offline + mocked",
+   "evidence": "agent.classify; backend/tests/test_security_agent.py::test_planner_adapts_to_objective_and_to_what_it_finds",
+   "limitation": "Offline it is keyword matching into five intents; real language understanding needs the model planner, which is unverified live"
+  },
+  {
+   "id": "R-222",
+   "section": "P3",
+   "priority": "critical",
+   "requirement": "Agents choose tools and decompose the investigation from the question, evidence and intermediate results",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "offline + mocked",
+   "evidence": "same test; backend/tests/test_security_agent.py::test_model_planner_chooses_tools_and_numbers_stay_deterministic",
+   "limitation": "Offline planner is a fixed rule policy written by the author"
+  },
+  {
+   "id": "R-223",
+   "section": "P3",
+   "priority": "core",
+   "requirement": "Generate and test competing hypotheses; investigate alternative explanations",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "offline",
+   "evidence": "backend/tests/test_security_agent.py::test_planted_cohort_effect_is_found_as_a_competing_explanation",
+   "limitation": "Five fixed hypothesis kinds with fixed thresholds"
+  },
+  {
+   "id": "R-224",
+   "section": "P3",
+   "priority": "core",
+   "requirement": "Request more evidence when conclusions are uncertain",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "offline",
+   "evidence": "backend/tests/test_security_agent.py::test_uncertain_evidence_produces_requests_not_recommendations",
+   "limitation": ""
+  },
+  {
+   "id": "R-226",
+   "section": "P3",
+   "priority": "core",
+   "requirement": "Propose feasible interventions; run and compare simulations",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "offline",
+   "evidence": "backend/tests/test_security_agent.py::test_planner_adapts_to_objective_and_to_what_it_finds",
+   "limitation": "Only the two approved policy kinds"
+  },
+  {
+   "id": "R-227",
+   "section": "P3",
+   "priority": "critical",
+   "requirement": "Independently validate numerical recommendations; numbers deterministic or seeded",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "offline + mocked",
+   "evidence": "backend/tests/test_security_agent.py::test_model_planner_is_fenced",
+   "limitation": "Validation is a second implementation by the same author"
+  },
+  {
+   "id": "R-228",
+   "section": "P3",
+   "priority": "core",
+   "requirement": "Hugging Face primary, Groq and Ollama optional, strict offline preserved",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "mocked + offline",
+   "evidence": "backend/tests/test_security_agent.py::test_investigation_api_offline_and_permissions; test_provider_outage_falls_back_to_rules",
+   "limitation": "Groq and Ollama request shapes never exercised"
+  },
+  {
+   "id": "R-229",
+   "section": "P3",
+   "priority": "critical",
+   "requirement": "A complete adaptive investigation run with an actual provider",
+   "implementation": "implemented",
+   "verification": "not run",
+   "environment": "\u2014",
+   "evidence": "\u2014",
+   "limitation": "No provider credentials in this environment. Genuine model-driven agentic behaviour is therefore unverified"
+  },
+  {
+   "id": "R-230",
+   "section": "P3",
+   "priority": "enhancement",
+   "requirement": "No forced one-call-per-role; fewer calls when equally verified",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "mocked",
+   "evidence": "4 model calls for 6 tool steps in the scripted test; call budget enforced",
+   "limitation": ""
+  },
+  {
+   "id": "R-241",
+   "section": "P4",
+   "priority": "core",
+   "requirement": "Side-by-side observed and simulated process maps",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "browser",
+   "evidence": "backend/tests/test_browser.py::test_investigation_maps_boxplot_case_table_and_model_views",
+   "limitation": ""
+  },
+  {
+   "id": "R-242",
+   "section": "P4",
+   "priority": "core",
+   "requirement": "Synchronised box plots or equivalent",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "browser",
+   "evidence": "same test",
+   "limitation": ""
+  },
+  {
+   "id": "R-243",
+   "section": "P4",
+   "priority": "core",
+   "requirement": "Per-case investigation table",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "browser",
+   "evidence": "same test",
+   "limitation": ""
+  },
+  {
+   "id": "R-244",
+   "section": "P4",
+   "priority": "core",
+   "requirement": "Interactive process variants",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "browser",
+   "evidence": "backend/tests/test_browser.py::test_map_selection_trace_and_graph_data_agreement",
+   "limitation": ""
+  },
+  {
+   "id": "R-245",
+   "section": "P4",
+   "priority": "core",
+   "requirement": "Alignment deviation visualisation",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "browser",
+   "evidence": "Conformance page alignment list; screenshots",
+   "limitation": "A move-by-move list, not a graphical overlay on the model"
+  },
+  {
+   "id": "R-246",
+   "section": "P4",
+   "priority": "core",
+   "requirement": "Process model version history",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "browser + API",
+   "evidence": "backend/tests/test_security_agent.py::test_run_result_carries_discovered_model_boxplot_and_modelled_edges; browser model-views test",
+   "limitation": ""
+  },
+  {
+   "id": "R-247",
+   "section": "P4",
+   "priority": "core",
+   "requirement": "Scenario comparison and assumption editing",
+   "implementation": "implemented",
+   "verification": "not run",
+   "environment": "\u2014",
+   "evidence": "pages.tsx ScenarioCompare",
+   "limitation": "Assumption editing is tested; the comparison table has no automated or witnessed check"
+  },
+  {
+   "id": "R-248",
+   "section": "P4",
+   "priority": "core",
+   "requirement": "Evidence-linked drilldowns",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "browser",
+   "evidence": "case table to trace; Ask evidence links",
+   "limitation": ""
+  },
+  {
+   "id": "R-249",
+   "section": "P4",
+   "priority": "core",
+   "requirement": "Genuine agent activity visualisation",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "browser",
+   "evidence": "Investigate page renders steps stored by the server; step count equals the API's",
+   "limitation": "Polled every 0.5 s rather than streamed"
+  },
+  {
+   "id": "R-250",
+   "section": "P4",
+   "priority": "core",
+   "requirement": "Projection-versus-observation monitoring",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "browser + API",
+   "evidence": "backend/tests/test_browser.py::test_editable_assumption_runs_live_and_changes_result",
+   "limitation": "One comparison at a time; no trend over several periods"
+  },
+  {
+   "id": "R-251",
+   "section": "P4",
+   "priority": "core",
+   "requirement": "Six themes, light/dark, contrast, density and motion preserved",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "browser",
+   "evidence": "backend/tests/test_browser.py::test_six_presets_light_dark_contrast_and_state_preserved",
+   "limitation": "Contrast audit not repeated on the new Investigate page"
+  },
+  {
+   "id": "R-261",
+   "section": "P5",
+   "priority": "critical",
+   "requirement": "Expiring and revocable tokens",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "API",
+   "evidence": "backend/tests/test_security_agent.py::test_expired_and_revoked_tokens; test_member_removal_revokes_access",
+   "limitation": "Tokens still live in browser sessionStorage"
+  },
+  {
+   "id": "R-262",
+   "section": "P5",
+   "priority": "core",
+   "requirement": "Authentication rate limiting",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "API",
+   "evidence": "backend/tests/test_security_agent.py::test_auth_rate_limit_and_demo_rate_limit",
+   "limitation": "In-memory, per process, keyed by client address"
+  },
+  {
+   "id": "R-263",
+   "section": "P5",
+   "priority": "core",
+   "requirement": "Public demo resource limits",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "API",
+   "evidence": "backend/tests/test_security_agent.py::test_demo_resource_ceilings",
+   "limitation": ""
+  },
+  {
+   "id": "R-264",
+   "section": "P5",
+   "priority": "critical",
+   "requirement": "Workspace and tenant isolation",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "API",
+   "evidence": "backend/tests/test_security_agent.py::test_every_workspace_route_refuses_another_tenant",
+   "limitation": ""
+  },
+  {
+   "id": "R-265",
+   "section": "P5",
+   "priority": "core",
+   "requirement": "Role-based access",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "API",
+   "evidence": "test_api.py role tests; member-removal test",
+   "limitation": ""
+  },
+  {
+   "id": "R-266",
+   "section": "P5",
+   "priority": "core",
+   "requirement": "Audit logging",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "API",
+   "evidence": "backend/tests/test_security_agent.py::test_audit_log_records_changes_exports_and_refusals",
+   "limitation": "Ordinary reads are not logged; no tamper protection"
+  },
+  {
+   "id": "R-267",
+   "section": "P5",
+   "priority": "core",
+   "requirement": "Safe event-log ingestion",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "API",
+   "evidence": "test_api.py::test_upload_limits_and_malicious_files",
+   "limitation": ""
+  },
+  {
+   "id": "R-268",
+   "section": "P5",
+   "priority": "core",
+   "requirement": "Permission-controlled evidence access and exports",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "API",
+   "evidence": "role and presenter tests",
+   "limitation": ""
+  },
+  {
+   "id": "R-269",
+   "section": "P5",
+   "priority": "enhancement",
+   "requirement": "Enterprise identity / single sign-on evaluated separately",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "document review",
+   "evidence": "docs/sso-evaluation.md",
+   "limitation": "Evaluation only; nothing built"
+  },
+  {
+   "id": "R-271",
+   "section": "P6",
+   "priority": "critical",
+   "requirement": "Original fixture preserved: 100 / 20 / 120 / 960 / 480 / 240",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "synthetic",
+   "evidence": "backend/tests/test_acceptance.py::test_counts; test_simulation_half; test_changed_assumption_changes_outcome",
+   "limitation": ""
+  },
+  {
+   "id": "R-272",
+   "section": "P6",
+   "priority": "core",
+   "requirement": "Harder synthetic datasets: branches, loops, parallel, missing events, timestamp ambiguity, varied distributions",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "synthetic",
+   "evidence": "scripts/evaluate.py",
+   "limitation": ""
+  },
+  {
+   "id": "R-273",
+   "section": "P6",
+   "priority": "core",
+   "requirement": "Independently generated ground truth; unseen fixtures",
+   "implementation": "partial",
+   "verification": "pass",
+   "environment": "synthetic",
+   "evidence": "hand-written trees, separate sampler and oracle, held-out traces",
+   "limitation": "Independent of the engine's code, but written by the same author in the same session"
+  },
+  {
+   "id": "R-274",
+   "section": "P6",
+   "priority": "core",
+   "requirement": "Evaluation on a documented public dataset where accessible and licensed",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "public log",
+   "evidence": "docs/evaluation-report.md",
+   "limitation": "Licence terms not read in full; the file is not redistributed"
+  },
+  {
+   "id": "R-275",
+   "section": "P6",
+   "priority": "core",
+   "requirement": "Deterministic analysis, simple baseline and agentic investigation compared on identical inputs",
+   "implementation": "partial",
+   "verification": "pass",
+   "environment": "offline",
+   "evidence": "scripts/evaluate.py recommendations()",
+   "limitation": "The agentic arm used the offline rule planner only; no model-planner arm"
+  },
+  {
+   "id": "R-276",
+   "section": "P6",
+   "priority": "core",
+   "requirement": "Measured: discovery, variants, conformance, rework, recommendation accuracy, simulation error, time, tokens and cost",
+   "implementation": "partial",
+   "verification": "pass",
+   "environment": "offline",
+   "evidence": "docs/verification/evaluation_raw.json",
+   "limitation": "Tokens and cost are zero because no provider was called"
+  },
+  {
+   "id": "R-277",
+   "section": "P6",
+   "priority": "core",
+   "requirement": "No tautological benchmark; no causal or financial claims",
+   "implementation": "partial",
+   "verification": "pass",
+   "environment": "document review",
+   "evidence": "docs/evaluation-report.md",
+   "limitation": "Scenario designs and planner rules share an author; stated in the report"
+  },
+  {
+   "id": "R-281",
+   "section": "P7",
+   "priority": "core",
+   "requirement": "Linux clean installation",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "fresh virtualenv",
+   "evidence": "docs/verification/clean_install_no_credentials.log",
+   "limitation": ""
+  },
+  {
+   "id": "R-282",
+   "section": "P7",
+   "priority": "core",
+   "requirement": "Windows and PowerShell",
+   "implementation": "partial",
+   "verification": "blocked",
+   "environment": "\u2014",
+   "evidence": "scripts/setup.ps1; push_to_github.bat",
+   "limitation": "No Windows machine"
+  },
+  {
+   "id": "R-283",
+   "section": "P7",
+   "priority": "core",
+   "requirement": "Docker deployment",
+   "implementation": "implemented",
+   "verification": "blocked",
+   "environment": "\u2014",
+   "evidence": "Dockerfile; docker-compose.yml",
+   "limitation": "Docker daemon unavailable"
+  },
+  {
+   "id": "R-284",
+   "section": "P7",
+   "priority": "core",
+   "requirement": "PostgreSQL",
+   "implementation": "partial",
+   "verification": "blocked",
+   "environment": "\u2014",
+   "evidence": ".env.example",
+   "limitation": "No PostgreSQL server available"
+  },
+  {
+   "id": "R-285",
+   "section": "P7",
+   "priority": "core",
+   "requirement": "CI workflow",
+   "implementation": "implemented",
+   "verification": "not run",
+   "environment": "\u2014",
+   "evidence": ".github/workflows/ci.yml",
+   "limitation": "Runs only once pushed to GitHub"
+  },
+  {
+   "id": "R-286",
+   "section": "P7",
+   "priority": "critical",
+   "requirement": "Live Hugging Face API",
+   "implementation": "implemented",
+   "verification": "not run",
+   "environment": "\u2014",
+   "evidence": "\u2014",
+   "limitation": "No credentials"
+  },
+  {
+   "id": "R-287",
+   "section": "P7",
+   "priority": "enhancement",
+   "requirement": "Groq and Ollama, if configured",
+   "implementation": "implemented",
+   "verification": "not run",
+   "environment": "\u2014",
+   "evidence": "\u2014",
+   "limitation": "Not configured"
+  },
+  {
+   "id": "R-291",
+   "section": "P8",
+   "priority": "core",
+   "requirement": "Register reconciled with the master prompt; denominator changes reported",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "document review",
+   "evidence": "this file, section 'Audit trail'",
+   "limitation": ""
+  },
+  {
+   "id": "R-292",
+   "section": "P8",
+   "priority": "critical",
+   "requirement": "Fresh-context audit against the master prompt, images, source and artifacts",
+   "implementation": "missing",
+   "verification": "not run",
+   "environment": "\u2014",
+   "evidence": "AUDIT_REPORT.md",
+   "limitation": "Set after the audit agent finishes"
+  },
+  {
+   "id": "R-293",
+   "section": "P8",
+   "priority": "core",
+   "requirement": "PM4Py comparison test replacement documented and its substitute verified",
+   "implementation": "implemented",
+   "verification": "pass",
+   "environment": "unit",
+   "evidence": "backend/tests/test_acceptance.py::test_alignment_against_hand_prepared_expectations; test_no_pm4py_dependency",
+   "limitation": ""
+  },
+  {
+   "id": "R-294",
+   "section": "P8",
+   "priority": "core",
+   "requirement": "GitHub upload scripts",
+   "implementation": "implemented",
+   "verification": "not run",
+   "environment": "\u2014",
+   "evidence": "push_to_github.sh; push_to_github.bat; GITHUB_UPLOAD.md",
+   "limitation": "Shell script syntax-checked; neither script was run against GitHub"
   }
  ],
  "not_applicable": [
@@ -1041,5 +1688,61 @@
    "OMNI runtime adapter",
    "No OMNI runtime exists in this environment; the brief makes it conditional on availability"
   ]
+ ],
+ "trail": [
+  {
+   "id": "R-027",
+   "from": "missing/not run",
+   "to": "implemented/pass",
+   "why": "Model discovery restored without PM4Py"
+  },
+  {
+   "id": "R-029",
+   "from": "implemented/pass",
+   "to": "implemented/pass",
+   "why": "Extended to branches, loops, optional and parallel steps"
+  },
+  {
+   "id": "R-111",
+   "from": "partial/pass",
+   "to": "implemented/pass",
+   "why": "Side-by-side maps, box plots and per-case table added"
+  },
+  {
+   "id": "R-048",
+   "from": "partial/pass",
+   "to": "implemented/pass",
+   "why": "Model planner added; previously one explanation call"
+  },
+  {
+   "id": "R-088",
+   "from": "implemented/pass",
+   "to": "implemented/pass",
+   "why": "Was verified by sampled paths; now an exhaustive sweep of every workspace route and method"
+  },
+  {
+   "id": "R-066",
+   "from": "implemented/pass",
+   "to": "partial/pass",
+   "why": "Over-generous earlier classification corrected"
+  },
+  {
+   "id": "R-040",
+   "from": "partial/pass",
+   "to": "partial/pass",
+   "why": "Clarified"
+  },
+  {
+   "id": "R-084",
+   "from": "implemented/not run",
+   "to": "implemented/not run",
+   "why": "Re-checked: still not run"
+  },
+  {
+   "id": "R-031",
+   "from": "implemented/pass",
+   "to": "implemented/pass",
+   "why": "Second migration added and downgrade exercised"
+  }
  ]
 }

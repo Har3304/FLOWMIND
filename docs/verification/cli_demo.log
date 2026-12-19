@@ -1,7 +1,6 @@
-# command: /home/claude/venv/bin/python -m flowmind.cli demo
-# cwd: backend
-# started: 2026-12-19T17:24:53Z
-# commit: 0102df6 (working tree: 43 uncommitted files)
+# command: python -m flowmind.cli demo
+# started: 2026-12-19T18:01:36Z
+# commit: 8a6b81a
 # python: Python 3.13.18 | node: v22.23.5 | os: Linux 6.18.44-fc-v3140
 completed cases        100  (observed)
 incomplete/quarantined 0/0  (observed, outside completed-cycle metrics)

@@ -1,6 +1,36 @@
 # Requirements matrix
 
-Self-audited on 19 December 2026 against commit `0102df6`. **This register was written after implementation, not frozen before it** (see R-120). Statuses: implementation = implemented / partial / missing; verification = pass / fail / not run / blocked. A mock never counts as live verification (R-084).
+Self-assessed at commit `8a6b81a`; see AUDIT_REPORT.md for the fresh-context audit of these claims. Statuses: implementation = implemented / partial / missing; verification = pass / fail / not run / blocked. A mock never counts as live verification.
+
+## Denominator
+The first register had 90 requirements (R-001 to R-124) and was written after the first build. It is preserved. 57 requirements (R-201 to R-294) were added for the advanced brief of 19 December. Total 147. Nothing was removed. One item stays enumerated as not applicable (R-091, OMNI adapter).
+
+## Audit trail of reclassified original requirements
+
+| ID | Was | Now | Reason |
+|---|---|---|---|
+| R-027 | missing/not run | implemented/pass | Model discovery restored without PM4Py |
+| R-029 | implemented/pass | implemented/pass | Extended to branches, loops, optional and parallel steps |
+| R-111 | partial/pass | implemented/pass | Side-by-side maps, box plots and per-case table added |
+| R-048 | partial/pass | implemented/pass | Model planner added; previously one explanation call |
+| R-088 | implemented/pass | implemented/pass | Was verified by sampled paths; now an exhaustive sweep of every workspace route and method |
+| R-066 | implemented/pass | partial/pass | Over-generous earlier classification corrected |
+| R-040 | partial/pass | partial/pass | Clarified |
+| R-084 | implemented/not run | implemented/not run | Re-checked: still not run |
+| R-031 | implemented/pass | implemented/pass | Second migration added and downgrade exercised |
+
+## Counts
+
+| Level | N | Implemented I | Verified V | Partial | Missing | Failed | Blocked | Not run |
+|---|---|---|---|---|---|---|---|---|
+| all | 147 | 129 | 117 | 15 | 3 | 1 | 6 | 13 |
+| original 90 | 90 | 81 | 76 | 7 | 2 | 1 | 3 | 6 |
+| added 19 Dec (advanced brief) | 57 | 48 | 41 | 8 | 1 | 0 | 3 | 7 |
+| critical | 33 | 32 | 30 | 0 | 1 | 0 | 0 | 3 |
+| core | 106 | 91 | 83 | 13 | 2 | 1 | 5 | 8 |
+| enhancement | 8 | 6 | 4 | 2 | 0 | 0 | 1 | 2 |
+
+## Register
 
 | ID | § | Priority | Requirement | Implementation | Verification | Environment | Evidence | Limitation |
 |---|---|---|---|---|---|---|---|---|
@@ -18,17 +48,17 @@ Self-audited on 19 December 2026 against commit `0102df6`. **This register was w
 | R-024 | 3 | core | Map lifecycle, time zone, resource alias, stable event ID | partial | pass | unit | backend/tests/test_acceptance.py::test_timezone_normalised; test_quality_duplicates_ties_malformed_adversarial | Start events are stored but not used to split waiting from working time |
 | R-025 | 3 | critical | Quarantine ambiguous ties; reviewed resolution | implemented | pass | unit + API | backend/tests/test_acceptance.py::test_tied_cases_quarantined_and_counts_stable_across_reloads; backend/tests/test_api.py::test_correction_creates_revertible_version_and_originals_stay_untouched |  |
 | R-026 | 3 | critical | Discover directly-follows graph (spec said PM4Py; replaced by owner decision 19 Dec) | implemented | pass | unit | backend/tests/test_acceptance.py::test_edges_match_traces; test_no_pm4py_dependency | In-house scan instead of PM4Py |
-| R-027 | 3 | core | Discover process models (e.g. inductive miner) | missing | not run | — | docs/licensing.md | Dropped with PM4Py; r4pm offers it but is not integrated |
+| R-027 | 3 | core | Discover process models (e.g. inductive miner) | implemented | pass | unit + synthetic evaluation | backend/tests/test_acceptance.py::test_discovery_recovers_known_structures; scripts/evaluate.py | Inductive Miner via r4pm; duplicate labels, inclusive choice and interleaving unsupported |
 | R-028 | 3 | critical | Variant frequency, waiting times, rework | implemented | pass | unit | backend/tests/test_acceptance.py::test_counts |  |
-| R-029 | 3 | critical | Conformance against a reviewed model | implemented | pass | unit + r4pm cross-check | backend/tests/test_acceptance.py::test_alignment_against_hand_prepared_expectations; test_conformance_omitted_and_out_of_order | Model class limited to a sequence with optional steps |
+| R-029 | 3 | critical | Conformance against a reviewed model | implemented | pass | unit + r4pm cross-check | backend/tests/test_acceptance.py::test_alignment_against_hand_prepared_expectations; test_conformance_omitted_and_out_of_order; backend/tests/test_acceptance.py::test_tree_conformance_hand_prepared_expectations | Sequence and tree models; tree alignments depend on r4pm |
 | R-030 | 3 | core | Simulate queues separately | implemented | pass | unit | backend/tests/test_acceptance.py::test_queue_sim_paired_seeded_and_bounded | Calibration unvalidated; reviewer count is an assumption; no warm-up |
-| R-031 | 3 | core | Versioned relational model and migrations | implemented | pass | local | .backend/alembic/versions/0001_schema_v1.py; applied at every test start | One migration; downgrade never run |
+| R-031 | 3 | core | Versioned relational model and migrations | implemented | pass | local | .backend/alembic/versions/0001_schema_v1.py; applied at every test start | Two migrations; upgrade, downgrade to 0001 and upgrade again were run once on SQLite |
 | R-032 | 3 | core | Keys, units, required fields, validity intervals, source of derived values specified | implemented | pass | document review | docs/data-contracts.md |  |
 | R-033 | 3 | critical | Ingestion preview, corrections, duplicates, rejected-row reasons, provenance, reversible reprocessing | implemented | pass | API | backend/tests/test_api.py::test_correction_creates_revertible_version_and_originals_stay_untouched |  |
 | R-034 | 3 | core | Originals stored separately from transformations | implemented | pass | API | same test (byte-for-byte check) |  |
 | R-035 | 3 | critical | Typed boundary: observed / calculated / suggestion / decision | implemented | pass | API | backend/tests/test_api.py::test_surface_import_to_report (validation label audit) |  |
 | R-036 | 3 | core | Quantities calculated in code; rounding only at presentation | implemented | pass | unit | backend/tests/test_acceptance.py::test_counts |  |
-| R-040 | 4 | core | Roles with typed inputs, tool permissions, output schemas, stop conditions, shared run ID | partial | pass | API | runs.ROLES; backend/tests/test_api.py::test_surface_import_to_report | Tool permissions are declared, not enforced; step outputs have no formal schema validation |
+| R-040 | 4 | core | Roles with typed inputs, tool permissions, output schemas, stop conditions, shared run ID | partial | pass | API | runs.ROLES; backend/tests/test_api.py::test_surface_import_to_report | Run-pipeline tool permissions are declared, not enforced; the investigation layer does enforce its tool registry |
 | R-041 | 4 | core | Deterministic checks and arithmetic; model calls only where useful; one call rather than a swarm | implemented | pass | mocked provider | backend/tests/test_api.py::test_assisted_run_uses_one_model_call_and_rejects_unsupported_numbers |  |
 | R-042 | 4 | core | Sample trace: decision, tool, parameters, result, evidence, duration, cost; no hidden reasoning | implemented | pass | offline | docs/verification/sample_trace.json |  |
 | R-043 | 4 | critical | No labour-cost or causal-savings claim; no employee scoring; incomplete cases visible | implemented | pass | unit + browser | backend/tests/test_acceptance.py::test_incomplete_visible_but_excluded; brief text asserted in backend/tests/test_api.py::test_surface_import_to_report | Resource aliases are shown per event, never aggregated |
@@ -36,7 +66,7 @@ Self-audited on 19 December 2026 against commit `0102df6`. **This register was w
 | R-045 | 4 | core | Mode switch preserves validated work and rechecks pending actions | implemented | pass | API | backend/tests/test_api.py::test_modes |  |
 | R-046 | 4 | critical | Approval bound to input hash, action, reviewer, expiry; invalidated when data changes | implemented | pass | API | backend/tests/test_api.py::test_approval_bound_to_input_and_invalidated_by_data_change; test_approval_expiry_and_separation_of_duties |  |
 | R-047 | 4 | core | Seven agent roles named in the 19 Dec instruction | implemented | pass | API | backend/tests/test_api.py::test_surface_import_to_report (7 steps, 7 traces) | Roles are deterministic functions, not autonomous agents |
-| R-048 | 4 | enhancement | Model used for ambiguous requirements, investigation planning, evidence-backed recommendations | partial | pass | mocked provider | runs.s_optimise | Only one short explanation per run; mapping and planning are rule-based |
+| R-048 | 4 | enhancement | Model used for ambiguous requirements, investigation planning, evidence-backed recommendations | implemented | pass | mocked provider | backend/tests/test_security_agent.py::test_model_planner_chooses_tools_and_numbers_stay_deterministic; test_model_planner_is_fenced | Model planning verified with a scripted mock only; see R-229 for the live requirement |
 | R-050 | 5 | core | Process map: edge thickness by count, optional delay shading | implemented | pass | browser | backend/tests/test_browser.py::test_map_selection_trace_and_graph_data_agreement |  |
 | R-051 | 5 | core | Select a loop to open anonymised case traces | implemented | pass | browser | same test |  |
 | R-052 | 5 | core | Observed and simulated distributions on matched axes; sortable edge table | implemented | pass | browser + API | same test; histogram totals in backend/tests/test_api.py::test_surface_import_to_report |  |
@@ -53,7 +83,7 @@ Self-audited on 19 December 2026 against commit `0102df6`. **This register was w
 | R-063 | 5 | core | Key interaction within the first viewport | implemented | pass | browser 1440x900 | backend/tests/test_browser.py::test_first_viewport_labels_match_api | Checked at 1440 only; at 390 the assumption is first but the result needs a scroll |
 | R-064 | 5 | core | Animations reflect real state; no decorative delays or fictional agent activity | implemented | pass | browser | step states come from stored run events; backend/tests/test_browser.py::six-preset test | Judged by code review plus event-driven test |
 | R-065 | 5 | critical | Selection, filters, scroll, unsaved edits and running tasks preserved when switching themes | implemented | pass | browser | backend/tests/test_browser.py::test_six_presets_light_dark_contrast_and_state_preserved |  |
-| R-066 | 5 | core | Keyboard use, visible focus, non-colour cues, chart data tables, 4.5:1 text, touch targets | implemented | pass | browser | backend/tests/test_browser.py::test_keyboard_focus_presenter_ask_and_states; DOM contrast audit in theme_matrix | Target check is 30 px minimum height; no screen-reader test |
+| R-066 | 5 | core | Keyboard use, visible focus, non-colour cues, chart data tables, 4.5:1 text, touch targets | partial | pass | browser | backend/tests/test_browser.py::test_keyboard_focus_presenter_ask_and_states; DOM contrast audit in theme_matrix | Small buttons are 32 px high and the check used a 30 px floor; no screen-reader test. Previously classed as fully implemented |
 | R-067 | 5 | core | Verified at 390, 768 and 1440 px | implemented | pass | browser | backend/tests/test_browser.py::test_responsive_no_overflow_and_touch_targets |  |
 | R-068 | 5 | core | Empty, partial, denied and offline states | implemented | pass | browser | backend/tests/test_browser.py::test_keyboard_focus_presenter_ask_and_states; six-preset test |  |
 | R-069 | 5 | enhancement | Loading, stale and retry states | implemented | not run | — | ui.tsx State; pages.tsx Stale | Present in code; no automated or witnessed check |
@@ -69,11 +99,11 @@ Self-audited on 19 December 2026 against commit `0102df6`. **This register was w
 | R-081 | 7 | core | Runs on Linux | implemented | pass | Linux, Python 3.13, Node 22 | docs/verification/*.log |  |
 | R-082 | 7 | core | Runs on Windows 11 | partial | blocked | — | scripts/setup.ps1; CI matrix | No Windows machine; script never executed |
 | R-083 | 7 | core | Provider adapter: Hugging Face first, Groq, Ollama, disconnected path; timeouts, retries, cooldown, ceilings, unknown prices | implemented | pass | mocked transport | backend/tests/test_api.py::test_provider_success_usage_and_unknown_price; test_provider_failure_retries_cooldown_and_ceilings | Groq and Ollama request shapes not exercised even with mocks; cancellation flag checked only between attempts |
-| R-084 | 7 | core | Live provider call verified | implemented | not run | — | — | No credentials supplied; live behaviour untested |
+| R-084 | 7 | core | Live provider call verified | implemented | not run | — | — | No credentials supplied; live behaviour untested (unchanged) |
 | R-085 | 7 | core | Typed API contracts: intake, validation, execution, progress, cancellation, review, replay, export | implemented | pass | API | docs/openapi.json (39 operations); test_api.py |  |
 | R-086 | 7 | critical | Durable run ID, event stream with reconnect and sequence de-duplication, checkpoints | implemented | pass | API + browser | backend/tests/test_api.py::test_step_mode_cancel_resume_and_event_dedup |  |
 | R-087 | 7 | core | Idempotency keys, transactions, interrupted-write handling | implemented | pass | API | backend/tests/test_api.py::test_real_input_path_and_changed_input; resume test | Cancel is honoured between steps, not inside one |
-| R-088 | 7 | critical | Tenant and role permissions on every endpoint, job, file and export | implemented | pass | API | backend/tests/test_api.py::test_guessing_ids_and_tenant_isolation; test_roles_and_presenter_redaction | Route coverage is by sampled paths, not an exhaustive sweep of all 39 |
+| R-088 | 7 | critical | Tenant and role permissions on every endpoint, job, file and export | implemented | pass | API | backend/tests/test_api.py::test_guessing_ids_and_tenant_isolation; test_roles_and_presenter_redaction; backend/tests/test_security_agent.py::test_every_workspace_route_refuses_another_tenant |  |
 | R-089 | 7 | core | Untrusted input limits, sanitised rendering and spreadsheet exports, redacted logs, documented retention | implemented | pass | API + unit | backend/tests/test_api.py::test_upload_limits_and_malicious_files; test_log_redaction; docs/threat-model.md |  |
 | R-090 | 7 | core | Self-contained; no publishing, messaging or paid provisioning | implemented | pass | clean install | docs/verification/clean_install_no_credentials.log |  |
 | R-100 | 8 | core | Scope, architecture diagram, data contracts | implemented | pass | document review | docs/architecture.md; docs/data-contracts.md |  |
@@ -85,7 +115,7 @@ Self-audited on 19 December 2026 against commit `0102df6`. **This register was w
 | R-106 | 8 | core | README leads with the decision, a real screenshot, one-command demo, measured outcome, limitations | implemented | pass | document review | README.md |  |
 | R-107 | 8 | core | STATUS.md, requirement matrix, completion report | implemented | pass | document review | STATUS.md; this file; COMPLETION_REPORT.md |  |
 | R-110 | 9 | core | Reference 1: graph, counts, delay shading, variant frequency, synchronised trace | implemented | pass | browser | backend/tests/test_browser.py::test_map_selection_trace_and_graph_data_agreement | No Start/End nodes, no zoom control, no 'why waiting' narrative card |
-| R-111 | 9 | core | Reference 2: matched distributions, editable assumptions, scenario results, map comparison, sample-case table | partial | pass | browser | pages.tsx Decision | No before/after process-map comparison, no box plot, no per-case drilldown table in the lab |
+| R-111 | 9 | core | Reference 2: matched distributions, editable assumptions, scenario results, map comparison, sample-case table | implemented | pass | browser | backend/tests/test_browser.py::test_investigation_maps_boxplot_case_table_and_model_views | Box plot shows five-number summary, no outlier points; no cohort selector |
 | R-112 | 9 | core | Reference 3: reviewed model, trace comparison, deviations, data-quality flags, theme studio | implemented | pass | browser | backend/tests/test_browser.py::test_responsive_no_overflow_and_touch_targets (conformance) | Data-quality flags are on the Import page, not beside each trace |
 | R-113 | 9 | core | Themes and accessibility applied on all pages | implemented | pass | browser | theme matrix measured on the Process map page; responsive test on six pages | Contrast audit ran on one page per variant |
 | R-114 | 9 | critical | No static reference image as a screen; no fabricated dashboard values | implemented | pass | browser | backend/tests/test_browser.py::test_first_viewport_labels_match_api |  |
@@ -94,18 +124,60 @@ Self-audited on 19 December 2026 against commit `0102df6`. **This register was w
 | R-122 | 10 | core | Independent fresh-context verification | missing | not run | — | — | This report is self-audited |
 | R-123 | licence | critical | PM4Py removed; dependency licences documented; software bill of materials | implemented | pass | clean virtualenv | docs/licensing.md; sbom.cdx.json; backend/tests/test_acceptance.py::test_no_pm4py_dependency | Licence strings as declared by packages; no legal review |
 | R-124 | licence | core | r4pm evaluated: licence, algorithms, transitive dependencies | implemented | pass | local | docs/licensing.md | Its bundled Rust dependency list was not reviewed line by line |
-
-## Not applicable (enumerated, outside the denominator)
-
-| ID | § | Requirement | Reason |
-|---|---|---|---|
-| R-091 | 7 | OMNI runtime adapter | No OMNI runtime exists in this environment; the brief makes it conditional on availability |
-
-## Counts
-
-| Level | N | Implemented (I) | Verified (V) | Partial | Missing | Failed | Blocked | Not run |
-|---|---|---|---|---|---|---|---|---|
-| all | 90 | 79 | 74 | 8 | 3 | 1 | 3 | 7 |
-| critical | 21 | 21 | 21 | 0 | 0 | 0 | 0 | 0 |
-| core | 64 | 56 | 52 | 5 | 3 | 1 | 2 | 6 |
-| enhancement | 5 | 2 | 1 | 3 | 0 | 0 | 1 | 1 |
+| R-201 | P1 | critical | Automatic model discovery without PM4Py: sequences, branches, parallel, loops, optional steps, multiple valid paths | implemented | pass | unit + synthetic | backend/tests/test_acceptance.py::test_discovery_recovers_known_structures; scripts/evaluate.py (35/35 structures) | Clean synthetic logs; on the public log precision is 0.55 at noise 0 |
+| R-202 | P1 | core | Discovered models validated against independently prepared logs and expected structures | implemented | pass | synthetic | hand-written logs in the test; hand-written trees and an independent oracle in scripts/evaluate.py | Same author wrote the oracle and the product |
+| R-203 | P1 | core | Unsupported structures documented | implemented | pass | document review | backend/flowmind/ptree.py docstring; docs/evaluation-report.md |  |
+| R-204 | P1 | critical | PM4Py prohibition kept; imported dependency licences audited | implemented | pass | clean virtualenv | backend/tests/test_acceptance.py::test_no_pm4py_dependency; docs/licensing.md | r4pm is now a required dependency; its bundled Rust dependency list was not reviewed line by line |
+| R-211 | P2 | critical | Conformance against reviewed models with branches, loops, optional and parallel steps | implemented | pass | unit + synthetic | backend/tests/test_acceptance.py::test_tree_conformance_hand_prepared_expectations | Each activity may appear once in a model |
+| R-212 | P2 | core | Detect missing mandatory, unexpected, mis-ordered and repeated activities; recognise valid alternative paths | implemented | pass | unit + synthetic | same test; evaluation: verdict 1276/1276, deviation kind 948/1090 | Deviation kind is right for 87.0% of labelled synthetic cases, not all |
+| R-213 | P2 | core | Incomplete traces and data-quality ambiguities handled in conformance | partial | pass | unit | conformance reports excluded incomplete and quarantined counts | Incomplete cases are excluded and listed, not checked as valid prefixes |
+| R-214 | P2 | core | Fitness and precision calculated and explained | implemented | pass | unit | conformance log_fitness and precision (r4pm); per-path alignment view |  |
+| R-215 | P2 | core | Independently specified expected results; fixtures cross-checked against r4pm | implemented | pass | unit | backend/tests/test_acceptance.py::test_alignment_against_hand_prepared_expectations; test_tree_conformance_hand_prepared_expectations | For tree models r4pm is the engine, so the hand-prepared expectations are the only independent check |
+| R-216 | P2 | critical | Missing log evidence kept distinct from confirmed noncompliance | implemented | pass | unit + browser | deviation type required_step_not_logged plus reviewer findings |  |
+| R-221 | P3 | core | Interpret natural-language business objectives | partial | pass | offline + mocked | agent.classify; backend/tests/test_security_agent.py::test_planner_adapts_to_objective_and_to_what_it_finds | Offline it is keyword matching into five intents; real language understanding needs the model planner, which is unverified live |
+| R-222 | P3 | critical | Agents choose tools and decompose the investigation from the question, evidence and intermediate results | implemented | pass | offline + mocked | same test; backend/tests/test_security_agent.py::test_model_planner_chooses_tools_and_numbers_stay_deterministic | Offline planner is a fixed rule policy written by the author |
+| R-223 | P3 | core | Generate and test competing hypotheses; investigate alternative explanations | implemented | pass | offline | backend/tests/test_security_agent.py::test_planted_cohort_effect_is_found_as_a_competing_explanation | Five fixed hypothesis kinds with fixed thresholds |
+| R-224 | P3 | core | Request more evidence when conclusions are uncertain | implemented | pass | offline | backend/tests/test_security_agent.py::test_uncertain_evidence_produces_requests_not_recommendations |  |
+| R-226 | P3 | core | Propose feasible interventions; run and compare simulations | implemented | pass | offline | backend/tests/test_security_agent.py::test_planner_adapts_to_objective_and_to_what_it_finds | Only the two approved policy kinds |
+| R-227 | P3 | critical | Independently validate numerical recommendations; numbers deterministic or seeded | implemented | pass | offline + mocked | backend/tests/test_security_agent.py::test_model_planner_is_fenced | Validation is a second implementation by the same author |
+| R-228 | P3 | core | Hugging Face primary, Groq and Ollama optional, strict offline preserved | implemented | pass | mocked + offline | backend/tests/test_security_agent.py::test_investigation_api_offline_and_permissions; test_provider_outage_falls_back_to_rules | Groq and Ollama request shapes never exercised |
+| R-229 | P3 | critical | A complete adaptive investigation run with an actual provider | implemented | not run | — | — | No provider credentials in this environment. Genuine model-driven agentic behaviour is therefore unverified |
+| R-230 | P3 | enhancement | No forced one-call-per-role; fewer calls when equally verified | implemented | pass | mocked | 4 model calls for 6 tool steps in the scripted test; call budget enforced |  |
+| R-241 | P4 | core | Side-by-side observed and simulated process maps | implemented | pass | browser | backend/tests/test_browser.py::test_investigation_maps_boxplot_case_table_and_model_views |  |
+| R-242 | P4 | core | Synchronised box plots or equivalent | implemented | pass | browser | same test |  |
+| R-243 | P4 | core | Per-case investigation table | implemented | pass | browser | same test |  |
+| R-244 | P4 | core | Interactive process variants | implemented | pass | browser | backend/tests/test_browser.py::test_map_selection_trace_and_graph_data_agreement |  |
+| R-245 | P4 | core | Alignment deviation visualisation | implemented | pass | browser | Conformance page alignment list; screenshots | A move-by-move list, not a graphical overlay on the model |
+| R-246 | P4 | core | Process model version history | implemented | pass | browser + API | backend/tests/test_security_agent.py::test_run_result_carries_discovered_model_boxplot_and_modelled_edges; browser model-views test |  |
+| R-247 | P4 | core | Scenario comparison and assumption editing | implemented | not run | — | pages.tsx ScenarioCompare | Assumption editing is tested; the comparison table has no automated or witnessed check |
+| R-248 | P4 | core | Evidence-linked drilldowns | implemented | pass | browser | case table to trace; Ask evidence links |  |
+| R-249 | P4 | core | Genuine agent activity visualisation | implemented | pass | browser | Investigate page renders steps stored by the server; step count equals the API's | Polled every 0.5 s rather than streamed |
+| R-250 | P4 | core | Projection-versus-observation monitoring | implemented | pass | browser + API | backend/tests/test_browser.py::test_editable_assumption_runs_live_and_changes_result | One comparison at a time; no trend over several periods |
+| R-251 | P4 | core | Six themes, light/dark, contrast, density and motion preserved | implemented | pass | browser | backend/tests/test_browser.py::test_six_presets_light_dark_contrast_and_state_preserved | Contrast audit not repeated on the new Investigate page |
+| R-261 | P5 | critical | Expiring and revocable tokens | implemented | pass | API | backend/tests/test_security_agent.py::test_expired_and_revoked_tokens; test_member_removal_revokes_access | Tokens still live in browser sessionStorage |
+| R-262 | P5 | core | Authentication rate limiting | implemented | pass | API | backend/tests/test_security_agent.py::test_auth_rate_limit_and_demo_rate_limit | In-memory, per process, keyed by client address |
+| R-263 | P5 | core | Public demo resource limits | implemented | pass | API | backend/tests/test_security_agent.py::test_demo_resource_ceilings |  |
+| R-264 | P5 | critical | Workspace and tenant isolation | implemented | pass | API | backend/tests/test_security_agent.py::test_every_workspace_route_refuses_another_tenant |  |
+| R-265 | P5 | core | Role-based access | implemented | pass | API | test_api.py role tests; member-removal test |  |
+| R-266 | P5 | core | Audit logging | implemented | pass | API | backend/tests/test_security_agent.py::test_audit_log_records_changes_exports_and_refusals | Ordinary reads are not logged; no tamper protection |
+| R-267 | P5 | core | Safe event-log ingestion | implemented | pass | API | test_api.py::test_upload_limits_and_malicious_files |  |
+| R-268 | P5 | core | Permission-controlled evidence access and exports | implemented | pass | API | role and presenter tests |  |
+| R-269 | P5 | enhancement | Enterprise identity / single sign-on evaluated separately | implemented | pass | document review | docs/sso-evaluation.md | Evaluation only; nothing built |
+| R-271 | P6 | critical | Original fixture preserved: 100 / 20 / 120 / 960 / 480 / 240 | implemented | pass | synthetic | backend/tests/test_acceptance.py::test_counts; test_simulation_half; test_changed_assumption_changes_outcome |  |
+| R-272 | P6 | core | Harder synthetic datasets: branches, loops, parallel, missing events, timestamp ambiguity, varied distributions | implemented | pass | synthetic | scripts/evaluate.py |  |
+| R-273 | P6 | core | Independently generated ground truth; unseen fixtures | partial | pass | synthetic | hand-written trees, separate sampler and oracle, held-out traces | Independent of the engine's code, but written by the same author in the same session |
+| R-274 | P6 | core | Evaluation on a documented public dataset where accessible and licensed | implemented | pass | public log | docs/evaluation-report.md | Licence terms not read in full; the file is not redistributed |
+| R-275 | P6 | core | Deterministic analysis, simple baseline and agentic investigation compared on identical inputs | partial | pass | offline | scripts/evaluate.py recommendations() | The agentic arm used the offline rule planner only; no model-planner arm |
+| R-276 | P6 | core | Measured: discovery, variants, conformance, rework, recommendation accuracy, simulation error, time, tokens and cost | partial | pass | offline | docs/verification/evaluation_raw.json | Tokens and cost are zero because no provider was called |
+| R-277 | P6 | core | No tautological benchmark; no causal or financial claims | partial | pass | document review | docs/evaluation-report.md | Scenario designs and planner rules share an author; stated in the report |
+| R-281 | P7 | core | Linux clean installation | implemented | pass | fresh virtualenv | docs/verification/clean_install_no_credentials.log |  |
+| R-282 | P7 | core | Windows and PowerShell | partial | blocked | — | scripts/setup.ps1; push_to_github.bat | No Windows machine |
+| R-283 | P7 | core | Docker deployment | implemented | blocked | — | Dockerfile; docker-compose.yml | Docker daemon unavailable |
+| R-284 | P7 | core | PostgreSQL | partial | blocked | — | .env.example | No PostgreSQL server available |
+| R-285 | P7 | core | CI workflow | implemented | not run | — | .github/workflows/ci.yml | Runs only once pushed to GitHub |
+| R-286 | P7 | critical | Live Hugging Face API | implemented | not run | — | — | No credentials |
+| R-287 | P7 | enhancement | Groq and Ollama, if configured | implemented | not run | — | — | Not configured |
+| R-291 | P8 | core | Register reconciled with the master prompt; denominator changes reported | implemented | pass | document review | this file, section 'Audit trail' |  |
+| R-292 | P8 | critical | Fresh-context audit against the master prompt, images, source and artifacts | missing | not run | — | AUDIT_REPORT.md | Set after the audit agent finishes |
+| R-293 | P8 | core | PM4Py comparison test replacement documented and its substitute verified | implemented | pass | unit | backend/tests/test_acceptance.py::test_alignment_against_hand_prepared_expectations; test_no_pm4py_dependency |  |
+| R-294 | P8 | core | GitHub upload scripts | implemented | not run | — | push_to_github.sh; push_to_github.bat; GITHUB_UPLOAD.md | Shell script syntax-checked; neither script was run against GitHub |
