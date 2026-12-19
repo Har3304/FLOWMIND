@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+frontend/dist/
+data/
+.env
+*.db
+.pytest_cache/
+.ruff_cache/
+test-results/

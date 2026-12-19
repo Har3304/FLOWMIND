@@ -1,0 +1,11 @@
+completed cases        100  (observed)
+incomplete/quarantined 0/0  (observed, outside completed-cycle metrics)
+rework activity        Approve
+affected cases         20 = 20.0%  (observed / calculated)
+activity events        120  (observed)
+extra case-hours       960.0  (calculated; elapsed time, not labour cost)
+modelled reduction     480.0 case-hours  (ESTIMATED; 95% case-bootstrap 312-672)
+verify: PASS  variant case counts sum to completed cases
+verify: PASS  variant counts match independent recount
+verify: PASS  graph edges match independent trace recount
+wrote ../docs/verification/demo_result.json

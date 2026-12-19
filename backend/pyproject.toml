@@ -1,0 +1,27 @@
+[project]
+name = "flowmind"
+version = "0.1.0"
+description = "FLOWMIND process change laboratory"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115", "uvicorn[standard]>=0.30", "sqlalchemy>=2.0", "alembic>=1.13",
+  "pydantic>=2.7", "pydantic-settings>=2.3", "httpx>=0.27", "python-multipart>=0.0.9",
+  "defusedxml>=0.7", "pm4py>=2.7.11", "pandas>=2.0", "tzdata",
+]
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5", "playwright>=1.45"]
+postgres = ["psycopg[binary]>=3.1"]
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[tool.setuptools.packages.find]
+include = ["flowmind*"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]
+markers = ["browser: needs a Chrome/Chromium binary and a built frontend"]
+[tool.ruff]
+line-length = 120
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+ignore = ["B008", "E501"]
