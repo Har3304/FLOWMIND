@@ -51,3 +51,33 @@ _SECRET_PAT = re.compile(r"(fm_[A-Za-z0-9_\-]{8,}|hf_[A-Za-z0-9]{8,}|gsk_[A-Za-z
 def redact(text: str) -> str:
     """Used for logs and stored error strings."""
     return _SECRET_PAT.sub("[redacted]", text)
+
+
+class RateLimiter:
+    """In-memory sliding window per key. Per process: adequate for one server, not for a cluster."""
+
+    def __init__(self):
+        import threading
+        self._hits: dict[str, list[float]] = {}
+        self._lock = threading.Lock()
+
+    def hit(self, key: str, limit: int, window_s: float = 60.0, count: bool = True) -> bool:
+        """Record a hit; return False when the limit is already reached."""
+        import time
+        t = time.monotonic()
+        with self._lock:
+            xs = [x for x in self._hits.get(key, []) if t - x < window_s]
+            ok = len(xs) < limit
+            if ok and count:
+                xs.append(t)
+            self._hits[key] = xs
+            if len(self._hits) > 20000:  # bound memory under a flood of distinct keys
+                self._hits = {k: v for k, v in self._hits.items() if v and t - v[-1] < window_s}
+            return ok
+
+    def reset(self):
+        with self._lock:
+            self._hits.clear()
+
+
+LIMITS = RateLimiter()

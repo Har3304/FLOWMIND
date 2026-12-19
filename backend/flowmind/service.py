@@ -46,7 +46,9 @@ DEFAULT_POLICY = {"allowlist": ["save_scenario"], "approved_policies": ["reduce_
 # ------------------------------------------------------------ identity
 def create_user(db: Session, name: str, is_demo: bool = False) -> tuple[User, str]:
     tok = new_token()
-    u = User(name=name[:120], token_hash=hash_token(tok), is_demo=is_demo)
+    st = get_settings()
+    u = User(name=name[:120], token_hash=hash_token(tok), is_demo=is_demo,
+             token_expires_at=now() + timedelta(hours=st.demo_ttl_hours if is_demo else st.token_ttl_hours))
     db.add(u)
     db.flush()
     return u, tok
@@ -411,8 +413,8 @@ def seed_followup(db: Session, ws: Workspace, user: User, extra_hours: float = 3
 
 
 def wipe_workspace_data(db: Session, ws: Workspace):
-    from .models import ProjectionRecord, Run
-    for model in (ProjectionRecord, Scenario, Approval, Action, ReviewEntry, Run, ReviewedModel, RowIssue, Event, DatasetVersion, Dataset, SourceFile):
+    from .models import Investigation, ProjectionRecord, Run
+    for model in (Investigation, ProjectionRecord, Scenario, Approval, Action, ReviewEntry, Run, ReviewedModel, RowIssue, Event, DatasetVersion, Dataset, SourceFile):
         db.execute(delete(model).where(model.workspace_id == ws.id))
     db.flush()
     import shutil

@@ -246,6 +246,14 @@ def case_trace(events: list[Ev], alias: str) -> list[dict]:
 
 # ---------------------------------------------------------------- conformance
 def validate_model_spec(spec: dict) -> list[str]:
+    from . import ptree
+
+    if spec.get("tree"):
+        errs = ptree.validate(spec["tree"])
+        acts = ptree.activities(spec["tree"]) if not errs else []
+        if len(set(acts)) != len(acts):
+            errs.append("each activity may appear once in the model (duplicate labels are not supported)")
+        return errs
     errs = []
     steps = spec.get("steps") or []
     if not steps:
@@ -254,7 +262,7 @@ def validate_model_spec(spec: dict) -> list[str]:
     if any(not n for n in names):
         errs.append("step names must be non-empty")
     if len(set(names)) != len(names):
-        errs.append("each activity may appear once; loops are deviations by definition in this model")
+        errs.append("each activity may appear once; use a tree model to allow loops")
     return errs
 
 
@@ -322,6 +330,10 @@ def conformance(events: list[Ev], spec: dict) -> dict:
     A model move on a required step means the step was *not logged*. That is an observation about the
     log; whether the step was actually skipped is a human finding recorded separately.
     """
+    from . import ptree
+
+    if not ptree.is_sequence_spec(spec):
+        return conformance_tree(events, spec)
     steps = spec["steps"]
     ends = spec.get("end_activities") or [steps[-1]["activity"]]
     cases = build_cases(events, ends)
@@ -379,6 +391,8 @@ def conformance(events: list[Ev], spec: dict) -> dict:
     missing_req = sorted({d["activity"] for v in out_variants for d in v["deviations"] if d["type"] == "required_step_not_logged"})
     return {
         "algorithm": "in-house optimal alignment (dynamic programme) on a sequence model with optional steps",
+        "model_kind": "sequence", "model_notation": ptree.notation(ptree.from_steps(steps)), "precision": None,
+        "valid_alternative_paths": sum(1 for v in out_variants if v["conforming"]),
         "cross_check": {"engine": "r4pm A* alignments" if r4 is not None else None,
                         "costs_agree": agree if r4 is not None else None,
                         "note": None if r4 is not None else "r4pm not installed; no cross-check was run"},
@@ -394,6 +408,82 @@ def conformance(events: list[Ev], spec: dict) -> dict:
         "quarantined_cases_excluded": sum(1 for c in cases if c.status == "quarantined"),
         "note": "'required_step_not_logged' is a fact about the event log. It becomes 'verified noncompliance' only through a recorded human finding.",
     }
+
+
+def conformance_tree(events: list[Ev], spec: dict) -> dict:
+    """Conformance against a reviewed process tree (branches, loops, optional and parallel steps).
+
+    Alignments are r4pm A* on the tree's Petri net. Deviation kinds: a required step with no logged
+    event, an activity outside the model, an activity logged at an invalid position, and an
+    occurrence the model does not allow (repeat). Paths that fit are valid alternatives, not deviations.
+    """
+    from . import ptree
+
+    tree = spec["tree"]
+    alphabet = set(ptree.activities(tree))
+    required = ptree.mandatory(tree)
+    ends = spec.get("end_activities") or infer_end_activities(events)
+    cases = build_cases(events, ends)
+    done = [c for c in cases if c.status == "completed"]
+    by_var: dict[tuple, list[Case]] = defaultdict(list)
+    for c in done:
+        by_var[c.trace].append(c)
+    ordered = sorted(by_var.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    base = {"model_kind": "tree", "model_notation": ptree.notation(tree), "model_tree": tree, "model_steps": [{"activity": a_, "required": a_ in required} for a_ in ptree.activities(tree)],
+            "required_steps": sorted(required), "incomplete_cases_excluded": sum(1 for c in cases if c.status == "incomplete"),
+            "quarantined_cases_excluded": sum(1 for c in cases if c.status == "quarantined"),
+            "note": "'required_step_not_logged' is a fact about the event log. It becomes 'verified noncompliance' only through a recorded human finding."}
+    al = ptree.align_many([t for t, _ in ordered], tree)
+    if al is None:
+        return {**base, "skipped": True, "reason": "Conformance against a branching model needs the r4pm package, which is not installed or failed."}
+    out_variants, dev_types, conforming = [], {}, 0
+    for (trace, cs), r in zip(ordered, al, strict=True):
+        moves = r["moves"]
+        log_only = [a_ for a_, b_ in moves if b_ == ">>"]
+        model_only = [b_ for a_, b_ in moves if a_ == ">>"]
+        cnt = Counter(trace)
+        devs = []
+        for act in sorted(set(log_only)):
+            if act not in alphabet:
+                devs.append({"type": "unmodelled_step", "activity": act, "explanation": f"'{act}' is not part of the reviewed model."})
+            elif act in model_only:
+                devs.append({"type": "out_of_order", "activity": act, "explanation": f"'{act}' was logged, but at a position the reviewed model does not allow."})
+            else:
+                devs.append({"type": "repeated_step", "activity": act, "explanation": f"'{act}' was logged {cnt[act]} time(s); the reviewed model does not allow this occurrence (extra or repeated)."})
+        for act in sorted(set(model_only) - set(log_only)):
+            devs.append({"type": "required_step_not_logged", "activity": act,
+                         "explanation": f"The model requires '{act}' on this path and no matching event exists in the log. The log cannot say whether the step was skipped or just not recorded."})
+        ok = r["cost"] == 0
+        if ok:
+            conforming += len(cs)
+        for d in devs:
+            t = dev_types.setdefault(f"{d['type']}:{d['activity']}", {"type": d["type"], "activity": d["activity"], "cases": 0, "examples": [], "explanation": d["explanation"]})
+            t["cases"] += len(cs)
+            t["examples"] = (t["examples"] + [c.alias for c in cs])[:5]
+        out_variants.append({"id": variant_id(trace), "activities": list(trace), "cases": len(cs), "conforming": ok,
+                             "cost": q("calculated", r["cost"], "moves", "optimal alignment cost (r4pm A*), unit costs"),
+                             "fitness": q("calculated", r["fitness"], "ratio", "r4pm alignment fitness"),
+                             "deviations": devs, "alignment": [{"log": a_, "model": b_} for a_, b_ in moves],
+                             "step_marks": {s_: ("missing" if s_ in model_only and s_ not in log_only else "repeat" if s_ in log_only else "ok" if cnt[s_] else "unused") for s_ in ptree.activities(tree)},
+                             "example_cases": [c.alias for c in cs[:5]]})
+    n = len(done)
+    ql = ptree.quality([list(c.trace) for c in done], tree) if n else {"fitness": None, "precision": None}
+    return {**base, "skipped": False, "algorithm": "r4pm A* alignments on the Petri net of the reviewed process tree",
+            "cross_check": {"engine": None, "costs_agree": None, "note": "r4pm is the alignment engine for tree models; expected costs are checked by hand-prepared tests"},
+            "completed_cases": q("observed", n, "cases", "completed cases"),
+            "conforming_cases": q("calculated", conforming, "cases", "cases whose variant aligns with zero cost"),
+            "case_coverage": q("calculated", conforming / n if n else 0.0, "ratio", "conforming / completed"),
+            "log_fitness": ql.get("fitness"), "precision": ql.get("precision"),
+            "valid_alternative_paths": sum(1 for v in out_variants if v["conforming"]),
+            "variants": out_variants, "deviation_types": sorted(dev_types.values(), key=lambda d: (-d["cases"], d["type"], d["activity"])),
+            "required_steps_with_missing_log": sorted({d["activity"] for v in out_variants for d in v["deviations"] if d["type"] == "required_step_not_logged"})}
+
+
+def discover_model(events: list[Ev], end_activities: list[str], noise: float = 0.0) -> dict:
+    from . import ptree
+
+    done = [c for c in build_cases(events, end_activities or infer_end_activities(events)) if c.status == "completed"]
+    return ptree.discover([c.trace for c in done], noise)
 
 
 # ---------------------------------------------------------------- cohort comparability

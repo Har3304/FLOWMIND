@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { DataTable, fmt, type Sel } from "./ui";
 
 /** Directly-follows graph. Edge width encodes transition count; loops are dashed and labelled, not colour-only. */
-export function ProcessMap({ analysis, sel, onSel, delay }: { analysis: any; sel: Sel; onSel: (s: Sel) => void; delay: boolean }) {
+export function ProcessMap({ analysis, sel, onSel, delay, modeled, label }: { analysis: any; sel: Sel; onSel: (s: Sel) => void; delay: boolean; modeled?: Record<string, any>; label?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(900);
   useEffect(() => { const el = box.current; if (!el) return; const ro = new ResizeObserver(() => setW(el.clientWidth)); ro.observe(el); setW(el.clientWidth); return () => ro.disconnect(); }, []);
-  const nodes: any[] = analysis.nodes, edges: any[] = analysis.edges;
+  const nodes: any[] = analysis.nodes;
+  const edges: any[] = analysis.edges.map((e: any) => modeled?.[e.id] ? { ...e, mean_wait_h: modeled[e.id].mean_wait_h, changed: true } : e);
   const vertical = w < 620;
   const n = nodes.length, NW = vertical ? Math.min(220, w - 150) : Math.max(92, Math.min(150, (w - 40) / n - 46)), NH = 46;
   const step = vertical ? 96 : (w - NW - 24) / Math.max(1, n - 1);
@@ -18,8 +19,8 @@ export function ProcessMap({ analysis, sel, onSel, delay }: { analysis: any; sel
   const maxC = Math.max(1, ...edges.map((e) => e.count.value)), maxWt = Math.max(1e-9, ...edges.map((e) => e.mean_wait_h.value));
   const half = vertical ? NH / 2 : NW / 2;
   return <div ref={box} className="pmap">
-    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Process map: steps and transitions between them">
-      <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="context-stroke" /></marker></defs>
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={label ?? "Process map: steps and transitions between them"}>
+      <defs><marker id={`arr${modeled ? "m" : ""}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="context-stroke" /></marker></defs>
       {edges.map((e) => {
         const a = idx.get(e.source)!, b = idx.get(e.target)!; if (a === undefined || b === undefined) return null;
         const sw = 1.5 + 8.5 * (e.count.value / maxC), span = b - a, on = sel.type === "edge" && sel.id === e.id;
@@ -32,11 +33,11 @@ export function ProcessMap({ analysis, sel, onSel, delay }: { analysis: any; sel
           lm = (main(a) + main(b)) / 2; lc = cross + dir * (off * 0.72 + (vertical ? 0 : 8));
         }
         const label = `${e.source} to ${e.target}: ${e.count.value} transitions, mean wait ${fmt(e.mean_wait_h.value)} hours${e.is_loop ? ", loop back to an earlier step" : ""}`;
-        return <g key={e.id} className={`pedge ${e.is_loop ? "loop" : ""} ${on ? "on" : ""}`} tabIndex={0} role="button" aria-pressed={on} aria-label={label} onClick={() => onSel({ type: "edge", id: e.id })} onKeyDown={(k) => { if (k.key === "Enter" || k.key === " ") { k.preventDefault(); onSel({ type: "edge", id: e.id }); } }}>
+        return <g key={e.id} className={`pedge ${e.is_loop ? "loop" : ""} ${on ? "on" : ""} ${e.changed ? "changed" : ""}`} tabIndex={0} role="button" aria-pressed={on} aria-label={label} onClick={() => onSel({ type: "edge", id: e.id })} onKeyDown={(k) => { if (k.key === "Enter" || k.key === " ") { k.preventDefault(); onSel({ type: "edge", id: e.id }); } }}>
           <title>{label}</title>
           <path d={d} fill="none" stroke="transparent" strokeWidth={Math.max(24, sw + 14)} />
-          <path className="pe" d={d} fill="none" strokeWidth={sw} strokeDasharray={e.is_loop ? "9 5" : undefined} markerEnd="url(#arr)" style={delay ? { strokeOpacity: 0.35 + 0.65 * (e.mean_wait_h.value / maxWt) } : undefined} />
-          <text x={vertical ? lc : lm} y={vertical ? lm : lc} textAnchor={vertical ? "start" : "middle"} className="pl">{e.count.value}{e.is_loop ? " ↺ loop" : ""}{delay ? ` · ${fmt(e.mean_wait_h.value)} h` : ""}</text>
+          <path className="pe" d={d} fill="none" strokeWidth={sw} strokeDasharray={e.is_loop ? "9 5" : undefined} markerEnd={`url(#arr${modeled ? "m" : ""})`} style={delay ? { strokeOpacity: 0.35 + 0.65 * (e.mean_wait_h.value / maxWt) } : undefined} />
+          <text x={vertical ? lc : lm} y={vertical ? lm : lc} textAnchor={vertical ? "start" : "middle"} className="pl">{e.count.value}{e.is_loop ? " ↺ loop" : ""}{delay ? ` · ${e.changed ? "≈" : ""}${fmt(e.mean_wait_h.value)} h` : ""}</text>
         </g>;
       })}
       {nodes.map((d, i) => {
@@ -76,4 +77,30 @@ export function MatchedHistogram({ hist, labelA, labelB, kindB }: { hist: any; l
 export function TraceTimeline({ events, focus }: { events: any[]; focus?: string }) {
   const total = events.reduce((s, e) => s + (e.wait_h || 0), 0) || 1;
   return <div className="tl" role="img" aria-label={`Case timeline, ${fmt(total)} hours from first to last event`}>{events.slice(1).map((e, i) => <div key={i} className={`tl-seg ${e.wait_h / total > 0.3 ? "long" : ""} ${e.activity === focus ? "foc" : ""}`} style={{ flexGrow: Math.max(e.wait_h, total * 0.012) }} title={`${fmt(e.wait_h)} h before ${e.activity}`}><span>{e.wait_h / total > 0.12 ? `${fmt(e.wait_h)} h` : ""}</span></div>)}</div>;
+}
+
+/** Two five-number summaries on one axis. Whiskers are min and max; the box is the middle half. */
+export function BoxPair({ a, b, labelA, labelB, unit }: { a: any; b: any; labelA: string; labelB: string; unit: string }) {
+  if (!a || !b) return null;
+  const W = 560, L = 118, R = 10, lo = Math.min(a.min, b.min), hi = Math.max(a.max, b.max), sc = (v: number) => L + ((v - lo) / (hi - lo || 1)) * (W - L - R);
+  const row = (d: any, y: number, cls: string, label: string) => <g aria-label={`${label}: minimum ${fmt(d.min)}, lower quartile ${fmt(d.q1)}, median ${fmt(d.median)}, upper quartile ${fmt(d.q3)}, maximum ${fmt(d.max)} ${unit}`} role="img">
+    <text x={0} y={y + 4} className="hl">{label}</text><line x1={sc(d.min)} x2={sc(d.max)} y1={y} y2={y} className="axl" strokeWidth="2" />
+    <line x1={sc(d.min)} x2={sc(d.min)} y1={y - 7} y2={y + 7} className="axl" strokeWidth="2" /><line x1={sc(d.max)} x2={sc(d.max)} y1={y - 7} y2={y + 7} className="axl" strokeWidth="2" />
+    <rect x={sc(d.q1)} y={y - 11} width={Math.max(3, sc(d.q3) - sc(d.q1))} height={22} className={`bar ${cls}`} /><line x1={sc(d.median)} x2={sc(d.median)} y1={y - 13} y2={y + 13} stroke="var(--text)" strokeWidth="3" />
+    <text x={sc(d.median)} y={y - 17} textAnchor="middle" className="ax">{fmt(d.median)}</text></g>;
+  return <div className="mh"><svg viewBox={`0 0 ${W} 112`} className="hist" role="group" aria-label={`Box plots on one axis, ${unit}`}>
+    <defs><pattern id="hatchb" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--c2)" opacity=".35" /><line x1="0" y1="0" x2="0" y2="6" stroke="var(--c2)" strokeWidth="3" /></pattern></defs>
+    {row(a, 30, "a", labelA)}{row(b, 72, "bx", labelB)}<line x1={L} x2={W - R} y1={94} y2={94} className="axl" />
+    {[0, 0.25, 0.5, 0.75, 1].map((t) => <text key={t} x={L + t * (W - L - R)} y={108} textAnchor="middle" className="ax">{fmt(lo + t * (hi - lo), 0)}</text>)}</svg>
+    <DataTable caption={`Five-number summary (${unit})`} cols={["", "Min", "Q1", "Median", "Q3", "Max", "Cases"]} rows={[[labelA, a.min, a.q1, a.median, a.q3, a.max, a.n], [labelB, b.min, b.q1, b.median, b.q3, b.max, b.n]]} /></div>;
+}
+
+const SYM: Record<string, [string, string]> = { seq: ["→", "in this order"], xor: ["×", "one of"], and: ["∧", "all, in any order"], loop: ["↺", "repeat"], opt: ["?", "optional"] };
+/** A process tree as nested blocks; operators are named in words as well as symbols. */
+export function TreeView({ node }: { node: any }): JSX.Element {
+  if (!node) return <span />;
+  if (node.act) return <span className="tv-act">{node.act}</span>;
+  if (node.tau) return <span className="tv-tau" title="Nothing happens on this branch">skip</span>;
+  const [sym, word] = SYM[node.op] ?? ["?", node.op];
+  return <span className={`tv tv-${node.op}`}><span className="tv-op"><span aria-hidden="true">{sym}</span> {word}</span>{node.children.map((k: any, i: number) => <TreeView key={i} node={k} />)}</span>;
 }

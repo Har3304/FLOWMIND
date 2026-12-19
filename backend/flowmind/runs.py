@@ -173,6 +173,7 @@ def s_discovery(db, ws, r, prior):
     a = engine.analyze(_events(db, r), _ends(db, r), r.params.get("focus_activity"))
     if a["cases"]["completed"]["value"] == 0:
         raise StopRun("no completed case: check the end activities in the mapping")
+    a["discovered_model"] = engine.discover_model(_events(db, r), a["end_activities"], float(r.params.get("noise", 0.0)))
     return a, {"decision": "discover variants and the directly-follows graph over completed cases only", "tool": "engine.analyze",
                "params": {"end_activities": a["end_activities"], "focus_activity": a["focus_activity"]},
                "result": f"{a['cases']['completed']['value']} completed cases, {len(a['variants'])} variants, {len(a['edges'])} edges",
@@ -256,7 +257,8 @@ def s_simulation(db, ws, r, prior):
     if pol.get("kind") not in (ws.policy or {}).get("approved_policies", []) and pol.get("kind") != "skip_activity":
         raise StopRun(f"policy '{pol.get('kind')}' is not on this workspace's approved list")
     m = service.active_model(db, ws.id)
-    required = [s["activity"] for s in m.spec["steps"] if s.get("required", True)] if m else [a["rework"]["activity"]]
+    from . import ptree
+    required = sorted(ptree.mandatory(ptree.spec_tree(m.spec))) if m else [a["rework"]["activity"]]
     try:
         s = sim.simulate_policy(a, pol, required, seed=int(r.params.get("seed", 1)), n_boot=int(r.params.get("replications", 500)))
     except sim.PolicyRefused as e:
@@ -337,7 +339,7 @@ def s_validation(db, ws, r, prior):
     c = prior["conformance_review"]
     if not c.get("skipped"):
         checks.append(("conforming + deviating cases equal completed cases", sum(v["cases"] for v in c["variants"]) == n))
-        if c["cross_check"]["costs_agree"] is not None:
+        if c.get("cross_check", {}).get("costs_agree") is not None:
             checks.append(("alignment costs agree with r4pm", c["cross_check"]["costs_agree"]))
     kinds: dict[str, int] = {}
 

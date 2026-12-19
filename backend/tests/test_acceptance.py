@@ -283,3 +283,78 @@ def test_queue_sim_paired_seeded_and_bounded():
     assert 0 < lo <= a["reduction_case_hours"]["value"] <= hi
     assert sim.queue_sim(delay_factor=1.0, seed=4, **kw)["reduction_case_hours"]["value"] == 0.0  # no change, no reduction
     assert sim.queue_sim([], [1.0], 0.2, [1.0], 2, 0.5)["skipped"]
+
+
+# ---------------------------------------------------------------- tree models (branches, loops, parallel, optional)
+r4 = pytest.importorskip  # noqa: E305
+
+
+def _ev(traces):
+    rows = []
+    for ci, tr in enumerate(traces):
+        for i, a in enumerate(tr):
+            rows.append({"order_id": f"K{ci}", "step": a, "status": "complete", "event_time": f"2026-09-{1 + ci // 20:02d}T{i:02d}:{ci % 60:02d}:00",
+                         "timezone": "UTC", "handled_by": "u", "region": "N", "priority": "s"})
+    return ingest.process_rows(rows, demo.DEMO_MAPPING, [], "s").events
+
+
+TREE = {"op": "seq", "children": [{"act": "R"}, {"op": "loop", "children": [{"op": "seq", "children": [{"act": "V"}, {"act": "A"}]}, {"tau": True}]},
+                                   {"op": "xor", "children": [{"act": "F"}, {"op": "and", "children": [{"act": "P"}, {"act": "Q"}]}]}, {"op": "opt", "children": [{"act": "N"}]}, {"act": "Close"}]}
+
+
+def test_tree_conformance_hand_prepared_expectations():
+    """Costs and deviation kinds worked out by hand from the model's rules, not from any engine output."""
+    pytest.importorskip("r4pm")
+    from flowmind import ptree
+    assert ptree.validate(TREE) == [] and sorted(ptree.mandatory(TREE)) == ["A", "Close", "R", "V"]
+    want = {  # trace: (cost, {deviation kinds})
+        ("R", "V", "A", "F", "Close"): (0, set()),                                   # plain path
+        ("R", "V", "A", "V", "A", "Q", "P", "N", "Close"): (0, set()),               # loop + parallel in either order + optional
+        ("R", "V", "A", "P", "Q", "Close"): (0, set()),                              # the other branch
+        ("R", "V", "A", "P", "Close"): (1, {("required_step_not_logged", "Q")}),     # half of a parallel block
+        ("R", "A", "V", "F", "Close"): (2, {("out_of_order", "A")}),                 # wrong order inside the loop body
+        ("R", "V", "A", "F", "X", "Close"): (1, {("unmodelled_step", "X")}),         # activity outside the model
+        ("R", "V", "A", "F", "F", "Close"): (1, {("repeated_step", "F")}),           # repeat where no loop allows it
+        ("R", "F", "Close"): (2, {("required_step_not_logged", "V"), ("required_step_not_logged", "A")}),
+    }
+    c = engine.conformance(_ev(list(want)), {"tree": TREE, "end_activities": ["Close"]})
+    assert c["model_kind"] == "tree" and not c["skipped"]
+    got = {tuple(v["activities"]): (v["cost"]["value"], {(d["type"], d["activity"]) for d in v["deviations"]}) for v in c["variants"]}
+    assert got == want
+    assert c["conforming_cases"]["value"] == 3 and c["valid_alternative_paths"] == 3
+    assert 0 < c["precision"]["value"] <= 1 and 0 < c["log_fitness"]["value"] < 1
+    assert c["required_steps_with_missing_log"] == ["A", "Q", "V"]
+
+
+def test_tree_model_validation_rejects_bad_models():
+    bad = [{"tree": {"op": "seq", "children": [{"act": "A"}]}}, {"tree": {"op": "zip", "children": [{"act": "A"}, {"act": "B"}]}}, {"tree": {"op": "loop", "children": [{"act": "A"}]}},
+           {"tree": {"op": "seq", "children": [{"act": "A"}, {"act": "A"}]}}, {"tree": {"op": "seq", "children": [{"act": ""}, {"act": "B"}]}}]
+    assert all(engine.validate_model_spec(b) for b in bad) and engine.validate_model_spec({"tree": TREE}) == []
+
+
+def test_discovery_recovers_known_structures():
+    """Logs written out by hand from a known structure; the miner must return that structure."""
+    pytest.importorskip("r4pm")
+    from flowmind import ptree
+    cases = {
+        "sequence": ([("a", "b", "c")] * 5, {"seq": 1}),
+        "choice": ([("a", "b", "d")] * 4 + [("a", "c", "d")] * 4, {"seq": 1, "xor": 1}),
+        "parallel": ([("a", "b", "c", "d")] * 4 + [("a", "c", "b", "d")] * 4, {"seq": 1, "and": 1}),
+        "loop": ([("a", "b", "c")] * 4 + [("a", "b", "r", "b", "c")] * 3 + [("a", "b", "r", "b", "r", "b", "c")] * 2, {"seq": 1, "loop": 1}),
+        "optional": ([("a", "b", "c")] * 4 + [("a", "c")] * 4, {"seq": 1, "opt": 1}),
+    }
+    for name, (traces, ops) in cases.items():
+        d = ptree.discover(traces)
+        assert d["available"] and d["operators"] == ops, (name, d["notation"])
+        assert d["fitness"]["value"] == pytest.approx(1.0), name
+        fresh = ptree.align_many(sorted(set(traces)), d["tree"])
+        assert all(r["cost"] == 0 for r in fresh), name
+    lp = ptree.discover(cases["loop"][0])["tree"]
+    assert ptree.align_many([("a", "b", "r", "b", "r", "b", "r", "b", "c")], lp)[0]["cost"] == 0   # unseen extra iteration still fits
+    assert ptree.align_many([("a", "r", "c")], lp)[0]["cost"] > 0                                  # and a wrong path does not
+    fx = ptree.discover([tuple(c.trace) for c in engine.build_cases(_fixture_events(), ["Close"])])
+    assert fx["operators"].get("loop") == 1 and fx["mandatory"] == ["Approve", "Close", "Fulfill", "Receive order", "Verify"]
+
+
+def _fixture_events():
+    return load(demo.generate_orders_csv(seed=SEED)).events

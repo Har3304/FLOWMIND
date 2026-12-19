@@ -53,7 +53,25 @@ def simulate_policy(analysis: dict, policy: dict, required_steps: list[str], see
     reds.sort()
     lo, hi = (reds[int(0.025 * len(reds))], reds[int(0.975 * len(reds)) - 1]) if reds else (0.0, 0.0)
     focus = analysis["rework"]["activity"]
+    n_aff = sum(1 for r in rows if r["repeats"])
+    loop_edges = [e for e in analysis["edges"] if e["is_loop"] and e["source"] == focus]
+    modeled_edges = {}
+    if loop_edges and n_aff:  # the whole reduction is taken from the return transition's wait
+        e = max(loop_edges, key=lambda x: x["total_wait_h"]["value"])
+        new_total = max(0.0, e["total_wait_h"]["value"] - (obs - mod))
+        modeled_edges[e["id"]] = {"mean_wait_h": est(new_total / e["count"]["value"], "hours", "observed total wait on the return transition minus the modelled reduction, per transition"),
+                                  "total_wait_h": est(new_total, "case-hours", "observed − modelled reduction")}
+
+    def five(xs):
+        xs = sorted(xs)
+        pick = lambda p: xs[min(len(xs) - 1, int(p * (len(xs) - 1) + 0.5))]  # noqa: E731
+        return {"min": xs[0], "q1": pick(0.25), "median": pick(0.5), "q3": pick(0.75), "max": xs[-1], "n": len(xs)} if xs else None
+
+    aff_rows = [r for r in rows if r["repeats"]]
     return {
+        "modeled_edges": modeled_edges,
+        "boxplot": {"unit": "hours", "scope": "affected cases, cycle time", "observed": five([r["observed_cycle_h"] for r in aff_rows]), "modeled": five([r["modeled_cycle_h"] for r in aff_rows]),
+                    "all_observed": five([r["observed_cycle_h"] for r in rows]), "all_modeled": five([r["modeled_cycle_h"] for r in rows])},
         "policy": policy, "seed": seed, "bootstrap_replications": n_boot,
         "observed_extra_case_hours": analysis["rework"]["extra_case_hours"],
         "modeled_extra_case_hours": est(mod, "case-hours", "policy applied per affected case"),

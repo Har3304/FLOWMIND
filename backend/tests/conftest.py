@@ -13,6 +13,8 @@ def client(tmp_path, monkeypatch):
     config.get_settings.cache_clear()
     db.reset_engine()
     llm.set_client(None)
+    from flowmind.security import LIMITS
+    LIMITS.reset()
     from fastapi.testclient import TestClient
 
     from flowmind.api import app

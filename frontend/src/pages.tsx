@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, download, streamRun, type RunEvent } from "./api";
-import { MatchedHistogram, ProcessMap, TraceTimeline } from "./charts";
+import { BoxPair, MatchedHistogram, ProcessMap, TraceTimeline, TreeView } from "./charts";
 import { Card, DataTable, dt, fmt, Kpi, pct, State, Tag, useAsync, useStore } from "./ui";
 
 const path = (xs: string[]) => xs.join(" → ");
@@ -73,6 +73,12 @@ export function Decision() {
             <MatchedHistogram hist={sim.histogram} labelA="Observed" labelB="Modelled (estimate)" kindB="estimated" />
             {sim.queue_view && !sim.queue_view.skipped && <p className="sub">Separate queue view ({sim.queue_view.servers} reviewers assumed, {sim.queue_view.replications} paired replications): reduction {fmt(sim.queue_view.reduction_case_hours.value, 0)} case-hours, 95% interval {fmt(sim.queue_view.reduction_interval_95.value[0], 0)}–{fmt(sim.queue_view.reduction_interval_95.value[1], 0)} <Tag kind="estimated" source={sim.queue_view.caveat} /> — {sim.queue_view.caveat}</p>}
             <ul className="notes">{sim.assumptions.map((x: string) => <li key={x}>{x}</li>)}<li><b>Not claimed:</b> {sim.not_claimed.join(", ")}.</li></ul></Card>}
+        {!sim.skipped && <Card title="Before and after, side by side" sub="Same graph, same scale. Only the return transition changes; nothing is removed.">
+          <div className="two"><div><p className="sub"><Tag kind="observed" /> Observed — mean wait per transition</p><ProcessMap analysis={a} sel={s.sel} onSel={(x) => { s.setSel(x); s.go("map"); }} delay label="Observed process map" /></div>
+            <div><p className="sub"><Tag kind="estimated" /> Modelled — ≈ marks the changed wait</p><ProcessMap analysis={a} sel={s.sel} onSel={(x) => { s.setSel(x); s.go("map"); }} delay modeled={sim.modeled_edges} label="Modelled process map" /></div></div>
+          <h3>Cycle time of the {sim.boxplot.observed?.n ?? 0} affected cases</h3><BoxPair a={sim.boxplot.observed} b={sim.boxplot.modeled} labelA="Observed" labelB="Modelled (estimate)" unit="hours" /></Card>}
+        {!sim.skipped && <CaseTable sim={sim} onOpen={(c) => { s.setSel({ type: "case", id: c }); s.go("map"); }} />}
+        <ScenarioCompare datasetId={r.dataset_id} current={r.id} />
         <div className="two">
           <Card title="What could mislead" sub="Comparable cases and cohort mix">
             {co.confounder_flags.length ? <ul className="notes">{co.confounder_flags.map((f: any, i: number) => <li key={i}><span className="flag">⚑ Imbalance</span> {f.attribute} = {f.value}: {f.difference > 0 ? "+" : ""}{pct(f.difference)} among affected cases</li>)}</ul> : <p className="sub">No logged attribute differs by more than 10 points between affected and unaffected cases.</p>}
@@ -98,6 +104,60 @@ export function Decision() {
       </div>
     </div>
   </div>;
+}
+
+function CaseTable({ sim, onOpen }: { sim: any; onOpen: (c: string) => void }) {
+  const [only, setOnly] = useState(true); const [n, setN] = useState(8); const [desc, setDesc] = useState(true);
+  const rows = sim.cases.filter((c: any) => !only || c.repeats > 0).sort((x: any, y: any) => (x.observed_extra_h - y.observed_extra_h) * (desc ? -1 : 1));
+  return <Card title="Case by case" sub={`${rows.length} cases · open one to see its events`} actions={<label className="check"><input type="checkbox" checked={only} onChange={(e) => setOnly(e.target.checked)} /> Affected only</label>}>
+    <div className="scroll-x"><table className="tbl sel"><thead><tr><th scope="col">Case</th><th scope="col" className="n" aria-sort={desc ? "descending" : "ascending"}><button className="thb" onClick={() => setDesc(!desc)}>Observed loop (h) {desc ? "▼" : "▲"}</button></th><th scope="col" className="n">Modelled loop (h)</th><th scope="col" className="n">Change</th><th scope="col" className="n">Observed cycle (h)</th><th scope="col" className="n">Modelled cycle (h)</th></tr></thead>
+      <tbody>{rows.slice(0, n).map((c: any) => <tr key={c.case}><td><button className="rowb" onClick={() => onOpen(c.case)}>{c.case}</button></td><td className="n">{fmt(c.observed_extra_h)}</td><td className="n">≈ {fmt(c.modeled_extra_h)}</td><td className="n">{c.repeats ? `−${fmt(c.observed_extra_h - c.modeled_extra_h)}` : "–"}</td><td className="n">{fmt(c.observed_cycle_h)}</td><td className="n">≈ {fmt(c.modeled_cycle_h)}</td></tr>)}</tbody></table></div>
+    {rows.length > n && <button className="btn sm" onClick={() => setN(n + 20)}>Show more ({rows.length - n} left)</button>}</Card>;
+}
+function ScenarioCompare({ datasetId, current }: { datasetId: string; current: string }) {
+  const s = useStore(); const runs = useAsync(() => api(`/ws/${s.wsId}/runs`), [s.wsId, current]);
+  const rows = (runs.data ?? []).filter((x: any) => x.dataset_id === datasetId && x.summary && !x.stale);
+  const seen = new Set<string>(); const uniq = rows.filter((x: any) => { const k = JSON.stringify(x.summary.policy); if (seen.has(k)) return false; seen.add(k); return true; });
+  if (uniq.length < 2) return <Card title="Scenario comparison"><p className="sub">Run a second assumption to compare scenarios here.</p></Card>;
+  return <Card title="Scenario comparison" sub="Every assumption run on this dataset version, same observed baseline"><div className="scroll-x"><table className="tbl sel"><thead><tr><th scope="col">Assumption</th><th scope="col" className="n">Observed (case-h)</th><th scope="col" className="n">Modelled reduction (case-h)</th><th scope="col" className="n">95% interval</th><th scope="col" /></tr></thead>
+    <tbody>{uniq.map((x: any) => <tr key={x.id} className={x.id === current ? "on" : ""}><td>{x.summary.policy.kind === "reduce_rework_wait" ? `Remove ${pct(x.summary.policy.fraction)} of the loop wait` : `Cap the loop at ${x.summary.policy.cap_hours} h`}</td><td className="n">{fmt(x.summary.observed_extra_case_hours.value, 0)}</td><td className="n">≈ {fmt(x.summary.modeled_reduction_case_hours.value, 0)}</td><td className="n">{fmt(x.summary.interval.value[0], 0)}–{fmt(x.summary.interval.value[1], 0)}</td><td>{x.id === current ? <span className="sub">shown</span> : <button className="btn sm" onClick={() => s.setRunId(x.id)}>Open</button>}</td></tr>)}</tbody></table></div></Card>;
+}
+
+// ------------------------------------------------------------------ Investigate (adaptive)
+const OBJECTIVES = ["Why are some orders so slow?", "Are we following the mandatory approval process?", "What would happen if we shortened the approval loop?", "Can we trust this data?"];
+export function Investigate() {
+  const s = useStore(); const dss = useAsync(() => api(`/ws/${s.wsId}/datasets`), [s.wsId]); const list = useAsync(() => api(`/ws/${s.wsId}/investigations`), [s.wsId]);
+  const [obj, setObj] = useState(OBJECTIVES[0]); const [id, setId] = useState<string | null>(null); const [inv, setInv] = useState<any>(null); const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null);
+  const canModel = s.ws.mode !== "offline" && s.ws.llm.available;
+  useEffect(() => { if (!id && list.data?.length) setId(list.data[0].id); }, [list.data]); // eslint-disable-line
+  useEffect(() => { if (!id) return; let live = true; let t: any;
+    const poll = async () => { try { const x = await api(`/ws/${s.wsId}/investigations/${id}`); if (!live) return; setInv(x); if (["queued", "running"].includes(x.status)) t = setTimeout(poll, 500); else { setBusy(false); list.reload(); } } catch (e: any) { if (live) setErr(e.message); } };
+    poll(); return () => { live = false; clearTimeout(t); }; }, [id, s.wsId, s.presenter]); // eslint-disable-line
+  const ds = dss.data?.find((d: any) => d.period === "baseline") ?? dss.data?.[0];
+  const start = async () => { if (!ds) return; setBusy(true); setErr(null); setInv(null); try { const x = await api(`/ws/${s.wsId}/investigations`, { body: { dataset_id: ds.id, objective: obj } }); setId(x.id); } catch (e: any) { setErr(e.message); setBusy(false); } };
+  const st = inv?.state ?? {}; const u = st.usage ?? {}; const rec = st.recommendation;
+  const hs = (x: string) => x === "supported" ? "ok" : x === "refuted" ? "bad" : "warn";
+  return <div className="page"><div className="page-h"><div><p className="eyebrow">Investigate</p><h1>Ask a question; the investigation decides its own steps</h1><p className="sub">A planner picks the next tool from what the previous one found. Tools compute every number. {canModel ? `Planner: ${s.ws.llm.provider} model, checked step by step.` : "Planner: offline rules — no model is called."}</p></div></div>
+    {!s.canWrite ? <State kind="denied" title="Read-only">Your role can read investigations but not start them.</State> : <Card title="Objective">
+      <div className="row wrap"><input aria-label="Business objective" className="grow" style={{ minWidth: 240 }} value={obj} maxLength={600} onChange={(e) => setObj(e.target.value)} /><button className="btn primary" disabled={busy || !ds || obj.trim().length < 4} onClick={start}>{busy ? "Investigating…" : "Investigate"}</button></div>
+      <div className="row wrap" style={{ marginTop: 8 }}>{OBJECTIVES.map((o) => <button key={o} className="btn sm" onClick={() => setObj(o)}>{o}</button>)}</div>
+      {!ds && <p className="sub">Import a dataset first.</p>}</Card>}
+    {err && <State kind="error" title="The investigation could not run">{err}</State>}
+    <div className="two wide-right">
+      <Card title="Earlier investigations">{!list.data?.length ? <State kind="empty" title="None yet" /> : <ul className="runlist">{list.data.map((x: any) => <li key={x.id}><button className={`runb ${x.id === id ? "on" : ""}`} onClick={() => setId(x.id)}><b>{x.objective}</b><span className="sub">{dt(x.created_at)} · {x.steps} steps · planner: {x.planner}</span><span className={`st ${x.status === "succeeded" ? "ok" : x.status === "failed" ? "bad" : "warn"}`}>{x.status}{x.decision ? ` · ${x.decision.replace(/_/g, " ")}` : ""}</span></button></li>)}</ul>}</Card>
+      <div className="col">{!inv ? <Card><State kind={busy ? "loading" : "empty"} title={busy ? "Starting" : "Start an investigation or pick one"} /></Card> : <>
+        <Card title={inv.objective} sub={`Read as a “${st.intent ?? "…"}” question · planner: ${inv.planner} · ${inv.status}`}>
+          <ol className="agents">{(st.steps ?? []).map((x: any) => <li key={x.n} className={x.result.startsWith("refused") || x.result.startsWith("error") ? "running" : "done"}><div className="agb" style={{ cursor: "default" }}><span className="agi" aria-hidden="true">{x.n}</span><span><b>{x.tool.replace(/_/g, " ")}{x.args?.kind ? `: ${x.args.kind.replace(/_/g, " ")}` : ""}{x.args?.policy ? `: ${JSON.stringify(x.args.policy)}` : ""}</b><span className="sub">Why: {x.why} <i>(chosen by {x.chosen_by})</i></span><span>{x.result}</span><span className="sub">{fmt(x.duration_ms, 1)} ms</span></span></div></li>)}
+            {["queued", "running"].includes(inv.status) && <li className="running"><div className="agb"><span className="agi" aria-hidden="true">◌</span><span><b>Choosing the next step…</b></span></div></li>}</ol>
+          {inv.status === "failed" && <State kind="error" title="Investigation failed">{st.error}</State>}</Card>
+        {(st.hypotheses ?? []).length > 0 && <Card title="Competing explanations" sub="Each was tested; none is assumed"><div className="scroll-x"><table className="tbl"><thead><tr><th scope="col">Explanation</th><th scope="col">Verdict</th><th scope="col">What the test showed</th></tr></thead><tbody>{st.hypotheses.map((h: any) => <tr key={h.id}><td>{h.statement}</td><td><span className={`st ${hs(h.status)}`}>{h.status === "supported" ? "✓" : h.status === "refuted" ? "✕" : "?"} {h.status}</span></td><td>{h.explanation} {h.metric && <Tag kind={h.metric.kind} source={h.metric.source} />}</td></tr>)}</tbody></table></div></Card>}
+        {(st.evidence_requests ?? []).length > 0 && <Card title="Evidence that would settle it"><ul className="notes">{st.evidence_requests.map((e: string) => <li key={e}>{e}</li>)}</ul></Card>}
+        {rec && <Card title="Recommendation" sub={`Evidence strength: ${rec.strength} · needs approval before anything changes`}>
+          <p><Tag kind="model_suggestion" /> <b>{rec.decision.replace(/_/g, " ")}</b> — {rec.reason}</p>{rec.caution && <State kind="partial" title="Caution">{rec.caution}</State>}
+          {rec.interventions.length > 0 && <div className="scroll-x"><table className="tbl"><thead><tr><th scope="col">Intervention</th><th scope="col" className="n">Modelled reduction (case-h)</th><th scope="col" className="n">95% interval</th></tr></thead><tbody>{rec.interventions.map((i: any, k: number) => <tr key={k}><td className="mono">{JSON.stringify(i.policy)}</td><td className="n">≈ {fmt(i.modeled_reduction_case_hours.value, 0)}</td><td className="n">{fmt(i.interval.value[0], 0)}–{fmt(i.interval.value[1], 0)}</td></tr>)}</tbody></table></div>}
+          {st.summary && <blockquote className="interp"><Tag kind={st.summary.kind} source={st.summary.provider} /> {st.summary.text}</blockquote>}{st.summary_rejected && <State kind="partial" title="Model summary discarded">{st.summary_rejected}</State>}
+          {st.validation && <ul className="checks">{st.validation.map((c: any) => <li key={c.check} className={c.passed ? "ok" : "bad"}><span aria-hidden="true">{c.passed ? "✓" : "✕"}</span> {c.passed ? "Pass" : "FAIL"} — {c.check}</li>)}</ul>}</Card>}
+        {inv.status === "succeeded" && <Card title="Usage"><dl className="tr"><dt>Model calls</dt><dd>{u.model_calls}{u.model_calls ? ` (${u.provider} ${u.model}, ${u.source})` : " — none"}</dd><dt>Tokens</dt><dd>{u.tokens_in} in · {u.tokens_out} out</dd><dt>Cost</dt><dd>{u.model_calls === 0 ? "$0" : u.cost_known ? `$${u.cost_usd.toFixed(5)}` : "unknown — no price configured"}</dd><dt>Tool time</dt><dd>{fmt(u.duration_ms, 0)} ms</dd><dt>Rejected model actions</dt><dd>{u.invalid_model_actions}</dd></dl></Card>}</>}</div></div></div>;
 }
 
 // ------------------------------------------------------------------ Process map
@@ -156,15 +216,22 @@ export function Conformance() {
   const c = res.conformance, a = res.analysis;
   if (c.skipped) return <div className="page"><div className="page-h"><div><p className="eyebrow">Conformance</p><h1>Compared with the reviewed process</h1></div></div><State kind="empty" title="No reviewed model yet">{c.reason} Propose one from the discovered steps; a reviewer must approve it before it is used.
     {s.canWrite && <p><button className="btn primary" onClick={async () => { try { const spec = { steps: a.nodes.map((n: any) => ({ activity: n.id, required: true })), end_activities: a.end_activities }; const x = await api(`/ws/${s.wsId}/actions`, { body: { kind: "set_reviewed_model", payload: { spec }, note: "Model proposed from discovered steps" } }); s.toast(`Model proposed (${x.status}). Approve it under Evidence & review, then run again.`); } catch (e: any) { s.toast(e.message, true); } }}>Propose a model from the discovered steps</button></p>}</State></div>;
+  const dm = a.discovered_model;
   const steps: any[] = c.model_steps; const v = c.variants.find((x: any) => x.id === (pick ?? s.sel.id)) ?? c.variants.find((x: any) => !x.conforming) ?? c.variants[0];
-  const mark = (m: string) => m === "ok" ? <span className="mk ok" title="Logged once">✓<span className="sr"> logged once</span></span> : m === "repeat" ? <span className="mk warn" title="Logged more than once">✓✓<span className="sr"> repeated</span></span> : <span className="mk bad" title="Not logged">—<span className="sr"> not logged</span></span>;
+  const mark = (m: string) => m === "unused" ? <span className="sub" title="Not on this path">·<span className="sr"> not on this path</span></span> : m === "ok" ? <span className="mk ok" title="Logged once">✓<span className="sr"> logged once</span></span> : m === "repeat" ? <span className="mk warn" title="Logged more than once">✓✓<span className="sr"> repeated</span></span> : <span className="mk bad" title="Not logged">—<span className="sr"> not logged</span></span>;
   const finding = async (d: any, f: string) => { try { const x = await api(`/ws/${s.wsId}/actions`, { body: { kind: "record_finding", payload: { ref: `${d.type}:${d.activity}`, finding: f, note: `${d.cases} cases; run ${r.id.slice(0, 8)}` }, note: `${f.replace(/_/g, " ")} — ${d.activity}` } }); s.toast(`Finding proposed (${x.status}). A reviewer decides.`); } catch (e: any) { s.toast(e.message, true); } };
   return <div className="page"><div className="page-h"><div><p className="eyebrow">Conformance</p><h1>Compared with the reviewed process</h1><p className="sub">Reviewed model v{c.model_version} · {c.algorithm}{c.cross_check.engine ? ` · costs ${c.cross_check.costs_agree ? "agree" : "DISAGREE"} with ${c.cross_check.engine}` : " · no independent cross-check installed"}</p></div></div>
     <Stale r={r} />
     <div className="kpis"><Kpi label="Cases following the model" q={c.case_coverage} render={pct} note={`${c.conforming_cases.value} of ${c.completed_cases.value}`} /><Kpi label="Completed cases checked" q={c.completed_cases} />
       <div className="kpi"><div className="kpi-label">Deviation types</div><div className="kpi-value">{c.deviation_types.length}</div><Tag kind="calculated" /></div>
       <div className="kpi"><div className="kpi-label">Outside the check</div><div className="kpi-value">{c.incomplete_cases_excluded + c.quarantined_cases_excluded}</div><div className="kpi-note">{c.incomplete_cases_excluded} incomplete · {c.quarantined_cases_excluded} quarantined</div></div></div>
-    <Card title="Reviewed model" sub="A human-approved reference. Required steps cannot be removed by any scenario."><ol className="model">{steps.map((st: any) => <li key={st.activity} className={st.required ? "req" : ""}><b>{st.activity}</b><span>{st.required ? "🔒 required" : "optional"}</span></li>)}</ol></Card>
+    <div className="two">
+      <Card title="Reviewed model" sub="A human-approved reference. Steps required on every path cannot be removed by any scenario.">{c.model_kind === "tree" ? <div className="treev"><TreeView node={c.model_tree} /></div> : <ol className="model">{steps.map((st: any) => <li key={st.activity} className={st.required ? "req" : ""}><b>{st.activity}</b><span>{st.required ? "🔒 required" : "optional"}</span></li>)}</ol>}
+        <p className="sub mono">{c.model_notation}</p>{c.precision && <p className="sub">Precision {fmt(c.precision.value, 3)} <Tag kind="calculated" source={c.precision.source} /> · {c.valid_alternative_paths} observed path(s) are valid under this model.</p>}<ModelHistory /></Card>
+      <Card title="Mined from the log" sub="What the data alone suggests. A suggestion until a reviewer approves it.">{!dm?.available ? <State kind="partial" title="Model discovery unavailable">{dm?.reason ?? "This run predates model discovery."}</State> : <>
+        <div className="treev"><TreeView node={dm.tree} /></div><p className="sub mono">{dm.notation}</p>
+        <p className="sub">{dm.algorithm} · fitness {fmt(dm.fitness?.value, 3)} · precision {fmt(dm.precision?.value, 3)} <Tag kind="model_suggestion" source="Inductive Miner output" /></p>
+        {s.canWrite && <button className="btn sm" onClick={async () => { try { const x = await api(`/ws/${s.wsId}/actions`, { body: { kind: "set_reviewed_model", payload: { spec: { tree: dm.tree, end_activities: a.end_activities } }, note: "Adopt the mined model as the reviewed model" } }); s.toast(`Proposed (${x.status}). A reviewer approves it under Evidence & review; then run again.`); } catch (e: any) { s.toast(e.message, true); } }}>Propose as the reviewed model</button>}</>}</Card></div>
     <div className="two wide-left">
       <Card title="Paths aligned to the model"><div className="scroll-x"><table className="tbl sel"><thead><tr><th scope="col">Path</th><th scope="col" className="n">Cases</th><th scope="col">Result</th>{steps.map((st: any) => <th key={st.activity} scope="col" className="c">{st.activity}</th>)}</tr></thead><tbody>
         {c.variants.map((x: any) => <tr key={x.id} className={v?.id === x.id ? "on" : ""}><td><button className="rowb" onClick={() => setPick(x.id)}>{x.id}</button></td><td className="n">{x.cases}</td><td>{x.conforming ? <span className="st ok">✓ Follows model</span> : <span className="st warn">▲ Deviates</span>}</td>{steps.map((st: any) => <td key={st.activity} className="c">{mark(x.step_marks[st.activity])}</td>)}</tr>)}</tbody></table></div></Card>
@@ -176,6 +243,12 @@ export function Conformance() {
     <Card title="Deviations by type" sub={c.note}><div className="scroll-x"><table className="tbl"><thead><tr><th scope="col">Type</th><th scope="col">Step</th><th scope="col" className="n">Cases</th><th scope="col">What the log shows</th><th scope="col">Human finding</th></tr></thead><tbody>
       {c.deviation_types.map((d: any) => <tr key={d.type + d.activity}><td><span className="st warn">▲ {d.type.replace(/_/g, " ")}</span></td><td>{d.activity}</td><td className="n">{d.cases}</td><td>{d.explanation}</td><td>{s.canWrite ? <div className="row wrap"><button className="btn sm" onClick={() => finding(d, "logging_gap")}>Logging gap</button><button className="btn sm" onClick={() => finding(d, "accepted_exception")}>Accepted exception</button><button className="btn sm" onClick={() => finding(d, "verified_noncompliance")}>Verified noncompliance</button></div> : <span className="sub">Read-only</span>}</td></tr>)}</tbody></table></div>
       {c.deviation_types.length === 0 && <State kind="empty" title="No deviations in completed cases" />}</Card></div>;
+}
+
+function ModelHistory() {
+  const s = useStore(); const m = useAsync(() => api(`/ws/${s.wsId}/model`), [s.wsId, s.run?.id]);
+  if (!m.data?.history?.length) return null;
+  return <details className="more"><summary>Version history ({m.data.history.length})</summary><ul className="notes">{m.data.history.map((h: any) => <li key={h.id}><b>v{h.version_no}</b> {h.active ? <span className="st ok">✓ active</span> : <span className="sub">superseded</span>} · {h.kind} · {dt(h.reviewed_at)}<br /><span className="mono sub">{h.notation}</span></li>)}</ul></details>;
 }
 
 // ------------------------------------------------------------------ Import & connect
@@ -276,6 +349,15 @@ export function Settings() {
       <Card title="People" sub="Create an access token for a colleague">{!s.isAdmin ? <State kind="denied" title="Admins only" /> : <form className="row wrap" onSubmit={async (e) => { e.preventDefault(); try { setMade(await api(`/ws/${s.wsId}/members`, { body: member })); setMember({ ...member, name: "" }); } catch (er: any) { s.toast(er.message, true); } }}>
         <div className="field"><label className="field-l" htmlFor="mn">Name</label><input id="mn" value={member.name} onChange={(e) => setMember({ ...member, name: e.target.value })} /></div><div className="field"><label className="field-l" htmlFor="mr">Role</label><select id="mr" value={member.role} onChange={(e) => setMember({ ...member, role: e.target.value })}>{["viewer", "presenter", "analyst", "reviewer", "admin"].map((x) => <option key={x}>{x}</option>)}</select></div><button className="btn" disabled={!member.name.trim()}>Create token</button></form>}
         {made && <div className="diff" role="status"><b>{made.name} ({made.role})</b><p className="sub">{made.note}</p><pre>{made.token}</pre></div>}</Card>
+      <Card title="Access and audit" sub="Tokens expire and can be revoked">
+        <p className="sub">Your access token expires {s.me.user.token_expires_at ? dt(s.me.user.token_expires_at) : "never"}.</p><SecurityPanel /></Card>
       <Card title="Session">{s.ws.kind === "demo" && s.isAdmin && <p><button className="btn" onClick={async () => { if (!confirm("Reset the demo? This removes everything in this demo workspace and reloads the synthetic orders.")) return; try { const d = await api(`/ws/${s.wsId}/demo/reset`, { method: "POST" }); await s.reloadMe(); s.setRunId(d.run_id); s.go("decision"); s.toast("Demo reset."); } catch (e: any) { s.toast(e.message, true); } }}>Reset demo</button></p>}
         <p><button className="btn" onClick={s.signOut}>Sign out</button></p><p className="sub">Retention: demo workspaces and their files are deleted when they expire. Originals are kept until the workspace is deleted.</p></Card></div></div>;
+}
+
+function SecurityPanel() {
+  const s = useStore(); const mem = useAsync(() => s.isAdmin ? api(`/ws/${s.wsId}/members`) : Promise.resolve([]), [s.wsId, s.isAdmin]); const aud = useAsync(() => s.isAdmin ? api(`/ws/${s.wsId}/audit`) : Promise.resolve([]), [s.wsId, s.isAdmin]);
+  if (!s.isAdmin) return <p className="sub">Member management and the audit log are for admins.</p>;
+  return <><h3>Members</h3><ul className="notes">{(mem.data ?? []).map((m: any) => <li key={m.user_id}>{m.name} · {m.role} · expires {m.token_expires_at ? dt(m.token_expires_at) : "never"} {m.user_id !== s.me.user.id && <button className="link" onClick={async () => { if (!confirm(`Remove ${m.name}? Their access stops immediately.`)) return; try { await api(`/ws/${s.wsId}/members/${m.user_id}`, { method: "DELETE" }); mem.reload(); aud.reload(); } catch (e: any) { s.toast(e.message, true); } }}>remove</button>}</li>)}</ul>
+    <details className="more"><summary>Audit log ({(aud.data ?? []).length} most recent changes, exports and refused requests)</summary><div className="scroll-x"><table className="tbl"><thead><tr><th scope="col">When</th><th scope="col">Request</th><th scope="col" className="n">Status</th><th scope="col">User</th></tr></thead><tbody>{(aud.data ?? []).slice(0, 60).map((x: any, i: number) => <tr key={i}><td>{dt(x.at)}</td><td className="mono">{x.method} {x.route.replace("/api/ws/:id", "")}</td><td className="n">{x.status >= 400 ? <span className="st bad">✕ {x.status}</span> : x.status}</td><td className="mono">{x.user_id ? x.user_id.slice(0, 8) : "–"}</td></tr>)}</tbody></table></div></details></>;
 }

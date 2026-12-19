@@ -5,7 +5,7 @@ import asyncio
 import json
 import re
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
 
@@ -21,9 +21,11 @@ from .db import get_db, new_session, session_scope
 from .models import (
     Action,
     Approval,
+    AuditLog,
     Dataset,
     DatasetVersion,
     Idempotency,
+    Investigation,
     Membership,
     ProjectionRecord,
     ReviewEntry,
@@ -36,7 +38,7 @@ from .models import (
     User,
     Workspace,
 )
-from .security import ROLE_RANK, hash_token
+from .security import LIMITS, ROLE_RANK, hash_token, new_token
 from .service import Refused
 
 
@@ -63,7 +65,33 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="FLOWMIND", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="FLOWMIND", version="0.3.0", lifespan=lifespan)
+
+
+def client_key(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
+@app.middleware("http")
+async def audit_and_limit(request: Request, call_next):
+    """Per-token request ceiling, then an audit row for every change, export and refused request."""
+    path, method = request.url.path, request.method
+    auth_h = request.headers.get("authorization", "")
+    th = hash_token(auth_h[7:].strip()) if auth_h.lower().startswith("bearer ") else None
+    if path.startswith("/api/") and th and not LIMITS.hit("req:" + th, get_settings().request_rate_limit):
+        return JSONResponse({"detail": "too many requests; slow down"}, status_code=429, headers={"Retry-After": "60"})
+    response = await call_next(request)
+    if path.startswith("/api/") and (method != "GET" or "/export" in path or response.status_code in (401, 403, 404, 429)) and not path.endswith("/events"):
+        m = re.match(r"^/api/ws/([0-9a-f]{32})(/.*)?$", path)
+        route = re.sub(r"[0-9a-f]{32}", ":id", path)[:200]
+        try:
+            with session_scope() as db:
+                uid = db.scalar(select(User.id).where(User.token_hash == th)) if th else None
+                ws_id = m.group(1) if m and db.get(Workspace, m.group(1)) else None
+                db.add(AuditLog(workspace_id=ws_id, user_id=uid, method=method, route=route, status=response.status_code, client=client_key(request)[:64]))
+        except Exception:  # auditing must never break the request it records
+            pass
+    return response
 
 
 @app.exception_handler(Refused)
@@ -144,9 +172,7 @@ class AskIn(Strict):
     intent: str
 
 
-class ModelSpec(Strict):
-    steps: list[dict]
-    end_activities: list[str] = []
+
 
 
 class WsPatch(Strict):
@@ -156,13 +182,39 @@ class WsPatch(Strict):
 
 
 # ------------------------------------------------------------ auth
-def current_user(authorization: str | None = Header(None), db: Session = Depends(get_db)) -> User:
+def current_user(request: Request, authorization: str | None = Header(None), db: Session = Depends(get_db)) -> User:
+    st = get_settings()
+    key = "authfail:" + client_key(request)
+    if not LIMITS.hit(key, st.auth_fail_limit, count=False):
+        raise HTTPException(429, "too many failed sign-in attempts; wait a minute", headers={"Retry-After": "60"})
     if not authorization or not authorization.lower().startswith("bearer "):
         raise HTTPException(401, "sign in required")
     u = db.scalar(select(User).where(User.token_hash == hash_token(authorization[7:].strip())))
-    if not u:
-        raise HTTPException(401, "sign in required")
+    exp = u.token_expires_at if u else None
+    if exp is not None and exp.tzinfo is None:
+        exp = exp.replace(tzinfo=timezone.utc)
+    if not u or u.revoked or (exp is not None and exp < datetime.now(timezone.utc)):
+        LIMITS.hit(key, st.auth_fail_limit)
+        raise HTTPException(401, "sign in required" if not u else "this access token has expired or was revoked")
     return u
+
+
+@app.post("/api/auth/rotate")
+def rotate_token(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Issue a new token and invalidate the old one immediately."""
+    tok = new_token()
+    st = get_settings()
+    user.token_hash = hash_token(tok)
+    user.token_expires_at = datetime.now(timezone.utc) + timedelta(hours=st.demo_ttl_hours if user.is_demo else st.token_ttl_hours)
+    db.commit()
+    return {"token": tok, "expires_at": user.token_expires_at.isoformat()}
+
+
+@app.post("/api/auth/revoke")
+def revoke_self(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    user.revoked = True
+    db.commit()
+    return {"revoked": True}
 
 
 class Ctx:
@@ -212,8 +264,10 @@ def health():
 
 
 @app.post("/api/demo/session")
-def demo_session(db: Session = Depends(get_db)):
+def demo_session(request: Request, db: Session = Depends(get_db)):
     """Public demo entry: a private, expiring workspace with synthetic data, loaded through the normal import path."""
+    if not LIMITS.hit("demo:" + client_key(request), get_settings().demo_rate_limit):
+        raise HTTPException(429, "too many demo sessions from this address; wait a minute", headers={"Retry-After": "60"})
     if (db.scalar(select(func.count()).select_from(Workspace).where(Workspace.kind == "demo")) or 0) >= get_settings().demo_session_limit:
         raise HTTPException(429, "demo capacity reached; try again later")
     user, tok = service.create_user(db, "Demo visitor", is_demo=True)
@@ -229,7 +283,7 @@ def demo_session(db: Session = Depends(get_db)):
 @app.get("/api/me")
 def me(user: User = Depends(current_user), db: Session = Depends(get_db)):
     ms = db.execute(select(Membership, Workspace).join(Workspace, Workspace.id == Membership.workspace_id).where(Membership.user_id == user.id)).all()
-    return {"user": {"id": user.id, "name": user.name, "is_demo": user.is_demo}, "prefs": user.prefs,
+    return {"user": {"id": user.id, "name": user.name, "is_demo": user.is_demo, "token_expires_at": user.token_expires_at.isoformat() if user.token_expires_at else None}, "prefs": user.prefs,
             "workspaces": [ws_json(w, m.role) for m, w in ms], "llm": llm.get_client().status()}
 
 
@@ -304,6 +358,45 @@ def add_member(b: MemberIn, c: Ctx = Depends(admin)):
     return {"user_id": u.id, "name": u.name, "role": b.role, "token": tok, "note": "This token is shown once."}
 
 
+@app.get("/api/ws/{ws_id}/members")
+def list_members(c: Ctx = Depends(admin)):
+    rows = c.db.execute(select(Membership, User).join(User, User.id == Membership.user_id).where(Membership.workspace_id == c.ws.id)).all()
+    return [{"user_id": u.id, "name": u.name, "role": m.role, "revoked": u.revoked, "token_expires_at": u.token_expires_at.isoformat() if u.token_expires_at else None} for m, u in rows]
+
+
+@app.delete("/api/ws/{ws_id}/members/{user_id}")
+def remove_member(user_id: str, c: Ctx = Depends(admin)):
+    """Remove access. The member's token stops working at once if this was their only workspace."""
+    m = c.db.get(Membership, (user_id, c.ws.id))
+    if not m or user_id == c.user.id:
+        raise HTTPException(404 if not m else 409, "not found" if not m else "you cannot remove yourself")
+    c.db.delete(m)
+    c.db.flush()
+    if not c.db.scalar(select(func.count()).select_from(Membership).where(Membership.user_id == user_id)):
+        c.db.get(User, user_id).revoked = True
+    service.log_review(c.db, c.ws.id, "member_removed", user_id, c.user, "access removed")
+    c.db.commit()
+    return {"removed": True}
+
+
+@app.get("/api/ws/{ws_id}/audit")
+def audit_log(c: Ctx = Depends(admin)):
+    rows = c.db.scalars(select(AuditLog).where(AuditLog.workspace_id == c.ws.id).order_by(AuditLog.pk.desc()).limit(300)).all()
+    return [{"at": r.at.isoformat(), "user_id": r.user_id, "method": r.method, "route": r.route, "status": r.status} for r in rows]
+
+
+def demo_guard(c: Ctx, what: str):
+    """Public demo workspaces have hard resource ceilings."""
+    if c.ws.kind != "demo":
+        return
+    st = get_settings()
+    if what == "dataset" and (c.db.scalar(select(func.count()).select_from(Dataset).where(Dataset.workspace_id == c.ws.id)) or 0) >= st.demo_max_datasets:
+        raise HTTPException(429, f"demo workspaces are limited to {st.demo_max_datasets} datasets; reset the demo to continue")
+    n_runs = (c.db.scalar(select(func.count()).select_from(Run).where(Run.workspace_id == c.ws.id)) or 0) + (c.db.scalar(select(func.count()).select_from(Investigation).where(Investigation.workspace_id == c.ws.id)) or 0)
+    if what == "run" and n_runs >= st.demo_max_runs:
+        raise HTTPException(429, f"demo workspaces are limited to {st.demo_max_runs} runs and investigations; reset the demo to continue")
+
+
 @app.post("/api/ws/{ws_id}/demo/reset")
 def demo_reset(c: Ctx = Depends(admin)):
     if c.ws.kind != "demo":
@@ -323,6 +416,7 @@ class FollowIn(Strict):
 
 @app.post("/api/ws/{ws_id}/demo/followup")
 def demo_followup(b: FollowIn, c: Ctx = Depends(analyst)):
+    demo_guard(c, "dataset")
     ds = service.seed_followup(c.db, c.ws, c.user, b.extra_hours)
     c.db.commit()
     return {"dataset_id": ds.id}
@@ -337,7 +431,7 @@ def source_json(s: SourceFile, presenter: bool) -> dict:
 
 @app.post("/api/ws/{ws_id}/sources")
 async def upload_source(file: UploadFile = File(...), c: Ctx = Depends(analyst)):
-    mx = get_settings().max_upload_bytes
+    mx = get_settings().demo_max_upload_bytes if c.ws.kind == "demo" else get_settings().max_upload_bytes
     data = await file.read(mx + 1)
     if len(data) > mx:
         raise HTTPException(413, f"file is larger than {mx} bytes")
@@ -388,6 +482,7 @@ def create_dataset(b: DatasetIn, c: Ctx = Depends(analyst), idempotency_key: str
     hit = idem(c.db, c, idempotency_key, "datasets")
     if hit:
         return hit
+    demo_guard(c, "dataset")
     ds, _ = service.create_dataset(c.db, c.ws, c.user, service.get_source(c.db, c.ws.id, b.source_id), b.mapping.model_dump(), b.name, b.period)
     out = dataset_json(c.db, ds)
     idem_store(c.db, c, idempotency_key, "datasets", out)
@@ -425,8 +520,12 @@ def revert_dataset(ds_id: str, b: RevertIn, c: Ctx = Depends(reviewer)):
 
 @app.get("/api/ws/{ws_id}/model")
 def get_model(c: Ctx = Depends(viewer)):
-    m = service.active_model(c.db, c.ws.id)
-    return {"model": None} if not m else {"model": {"id": m.id, "version_no": m.version_no, "spec": m.spec, "reviewed_at": m.reviewed_at.isoformat()}}
+    from . import ptree
+    from .models import ReviewedModel
+    ms = c.db.scalars(select(ReviewedModel).where(ReviewedModel.workspace_id == c.ws.id).order_by(ReviewedModel.version_no.desc())).all()
+    hist = [{"id": m.id, "version_no": m.version_no, "active": m.active, "reviewed_at": m.reviewed_at.isoformat(), "kind": "sequence" if ptree.is_sequence_spec(m.spec) else "tree",
+             "notation": ptree.notation(ptree.spec_tree(m.spec)), "spec": m.spec} for m in ms]
+    return {"model": next((h for h in hist if h["active"]), None), "history": hist}
 
 
 # ------------------------------------------------------------ runs
@@ -447,6 +546,9 @@ def run_json(db: Session, r: Run, full: bool, presenter: bool) -> dict:
            "version_no": v.version_no if v else None, "stale": stale, "has_followup": bool(r.followup_version_id),
            "steps": [{"name": n, "title": runs.ROLES[i]["title"], "status": next((s.status for s in steps if s.name == n), "pending"),
                       "duration_ms": next((s.duration_ms for s in steps if s.name == n), None)} for i, n in enumerate(runs.STEP_NAMES)]}
+    sm = (r.result or {}).get("simulation") or {}
+    out["summary"] = None if not r.result or sm.get("skipped") else {"policy": sm["policy"], "modeled_reduction_case_hours": sm["modeled_reduction_case_hours"], "interval": sm["reduction_interval_95"],
+                                                                      "observed_extra_case_hours": sm["observed_extra_case_hours"]}
     if full:
         res = r.result
         if res is None and steps:  # partial result while paused, running or failed
@@ -460,6 +562,7 @@ def create_run(b: RunIn, c: Ctx = Depends(analyst), idempotency_key: str | None 
     hit = idem(c.db, c, idempotency_key, "runs")
     if hit:
         return hit
+    demo_guard(c, "run")
     ds = service.get_dataset(c.db, c.ws.id, b.dataset_id)
     fu = service.get_dataset(c.db, c.ws.id, b.followup_dataset_id) if b.followup_dataset_id else None
     params = {"policy": b.policy.model_dump(exclude_none=True) if b.policy else None, "focus_activity": b.focus_activity, "seed": b.seed, "replications": b.replications}
@@ -688,6 +791,86 @@ def ask_propose(b: ActionIn, c: Ctx = Depends(analyst)):
     a = service.propose(c.db, c.ws, c.user, b.kind, b.payload, "ask_panel", b.note)
     c.db.commit()
     return action_json(c.db, a)
+
+
+# ------------------------------------------------------------ adaptive investigations
+class InvestigationIn(Strict):
+    dataset_id: str
+    objective: str = Field(min_length=4, max_length=600)
+    planner: Literal["auto", "rules", "model"] = "auto"
+    seed: int = Field(1, ge=0, le=2**31)
+
+
+def inv_json(i: Investigation, presenter: bool) -> dict:
+    st = i.state or {}
+    return {"id": i.id, "objective": i.objective, "planner": i.planner, "status": i.status, "created_at": i.created_at.isoformat(), "updated_at": i.updated_at.isoformat(),
+            "state": present.presenter(st) if presenter and st else st}
+
+
+def run_investigation(inv_id: str):
+    from . import agent
+
+    with session_scope() as db:
+        i = db.get(Investigation, inv_id)
+        ws = db.get(Workspace, i.workspace_id)
+        v = db.get(DatasetVersion, i.version_id)
+        evs = service.events_for(db, ws.id, v.id)
+        m = service.active_model(db, ws.id)
+        inv = agent.Investigation(evs, (v.mapping or {}).get("end_activities") or [], m.spec if m else None, list((ws.policy or {}).get("approved_policies", [])), i.objective,
+                                  seed=int((i.state or {}).get("seed", 1)), stats=v.stats)
+        planner = agent.ModelPlanner(llm.get_client(), get_settings().agent_max_model_calls) if i.planner == "model" else agent.RulePlanner()
+        i.status = "running"
+    try:
+        def on_step(state):  # each step is committed so the page can show real progress
+            with session_scope() as db2:
+                x = db2.get(Investigation, inv_id)
+                x.state = json.loads(json.dumps(state, default=str))
+
+        final = agent.investigate(inv, planner, get_settings().agent_max_steps, on_step)
+        with session_scope() as db:
+            x = db.get(Investigation, inv_id)
+            x.state, x.status = json.loads(json.dumps(final, default=str)), "succeeded"
+    except Exception as e:  # noqa: BLE001
+        with session_scope() as db:
+            x = db.get(Investigation, inv_id)
+            x.status = "failed"
+            x.state = {**(x.state or {}), "error": f"{type(e).__name__}"}
+
+
+@app.post("/api/ws/{ws_id}/investigations")
+def start_investigation(b: InvestigationIn, c: Ctx = Depends(analyst)):
+    """Planner 'auto' uses the model only in assisted or bounded mode with a configured provider; otherwise rules."""
+    demo_guard(c, "run")
+    ds = service.get_dataset(c.db, c.ws.id, b.dataset_id)
+    can_model = c.ws.mode != "offline" and llm.get_client().status()["available"]
+    if b.planner == "model" and not can_model:
+        raise HTTPException(409, "the model planner is unavailable: the workspace is offline or no provider is configured")
+    planner = "model" if (b.planner != "rules" and can_model) else "rules"
+    i = Investigation(workspace_id=c.ws.id, version_id=ds.active_version_id, objective=b.objective.strip(), planner=planner, created_by=c.user.id, state={"seed": b.seed, "steps": []})
+    c.db.add(i)
+    c.db.commit()
+    if get_settings().sync_runs:
+        run_investigation(i.id)
+    else:
+        import threading
+        threading.Thread(target=run_investigation, args=(i.id,), daemon=True).start()
+    c.db.expire_all()
+    return {"id": i.id, "planner": planner, "status": c.db.get(Investigation, i.id).status}
+
+
+@app.get("/api/ws/{ws_id}/investigations")
+def list_investigations(c: Ctx = Depends(viewer)):
+    rows = c.db.scalars(select(Investigation).where(Investigation.workspace_id == c.ws.id).order_by(Investigation.created_at.desc()).limit(50)).all()
+    return [{"id": i.id, "objective": i.objective, "planner": i.planner, "status": i.status, "created_at": i.created_at.isoformat(),
+             "decision": ((i.state or {}).get("recommendation") or {}).get("decision"), "steps": len((i.state or {}).get("steps", []))} for i in rows]
+
+
+@app.get("/api/ws/{ws_id}/investigations/{inv_id}")
+def read_investigation(inv_id: str, c: Ctx = Depends(viewer)):
+    i = c.db.scalar(select(Investigation).where(Investigation.id == inv_id, Investigation.workspace_id == c.ws.id))
+    if not i:
+        raise HTTPException(404, "not found")
+    return inv_json(i, c.presenter)
 
 
 # ------------------------------------------------------------ static frontend

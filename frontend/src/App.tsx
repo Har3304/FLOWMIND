@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError, setAuth, setPresenter } from "./api";
-import { Conformance, Decision, Evidence, MapPage, Runs, Settings, Sources } from "./pages";
+import { Conformance, Decision, Evidence, Investigate, MapPage, Runs, Settings, Sources } from "./pages";
 import { applyPrefs, contrast, DEFAULT_PREFS, deriveTokens, isHex, loadLocalPrefs, PRESETS, resolveScheme, saveLocalPrefs, validatePrefs, type Prefs } from "./theme";
 import { Ctx, Dialog, Seg, State, Tag, Toasts, type Sel, type Store } from "./ui";
 
-const NAV: [string, string, string][] = [["decision", "Decision lab", "◎"], ["map", "Process map", "⇢"], ["conformance", "Conformance", "☑"], ["sources", "Import & connect", "⇪"], ["runs", "Saved runs", "▤"], ["evidence", "Evidence & review", "§"], ["settings", "Settings", "⚙"]];
+const NAV: [string, string, string][] = [["decision", "Decision lab", "◎"], ["investigate", "Investigate", "✦"], ["map", "Process map", "⇢"], ["conformance", "Conformance", "☑"], ["sources", "Import & connect", "⇪"], ["runs", "Saved runs", "▤"], ["evidence", "Evidence & review", "§"], ["settings", "Settings", "⚙"]];
 const pageFromHash = () => { const p = location.hash.replace("#/", ""); return NAV.some((n) => n[0] === p) ? p : "decision"; };
 
 export default function App() {
@@ -71,7 +71,7 @@ export default function App() {
   const role = ws?.role ?? "viewer";
   const rank = ({ viewer: 1, presenter: 1, analyst: 2, reviewer: 3, admin: 4 } as any)[role];
   const store: Store = { token, me, ws, wsId, setWsId, reloadMe, runId, setRunId, run, reloadRun: () => loadRun(true), runLoading, runError, sel, setSel, go, page, toast, presenter: presenter || role === "presenter", canWrite: rank >= 2 && !presenter, canReview: rank >= 3 && !presenter, isAdmin: rank >= 4 && !presenter, signOut };
-  const Page = { decision: Decision, map: MapPage, conformance: Conformance, sources: Sources, runs: Runs, evidence: Evidence, settings: Settings }[page] as any;
+  const Page = { decision: Decision, investigate: Investigate, map: MapPage, conformance: Conformance, sources: Sources, runs: Runs, evidence: Evidence, settings: Settings }[page] as any;
   return <Ctx.Provider value={store}>
     <a className="skip" href="#main">Skip to content</a>
     <div className={`shell ${ask ? "with-ask" : ""}`}>

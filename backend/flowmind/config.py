@@ -20,6 +20,15 @@ class Settings(BaseSettings):
     demo_session_limit: int = 200
     demo_ttl_hours: int = 24
     approval_ttl_minutes: int = 24 * 60
+    token_ttl_hours: int = 24 * 30  # standard users; demo tokens live as long as the demo workspace
+    auth_fail_limit: int = 10  # failed sign-ins per client per minute before 429
+    demo_rate_limit: int = 6  # demo sessions per client per minute
+    request_rate_limit: int = 600  # API requests per token per minute
+    demo_max_upload_bytes: int = 2 * 1024 * 1024
+    demo_max_datasets: int = 6
+    demo_max_runs: int = 60
+    agent_max_steps: int = 14
+    agent_max_model_calls: int = 5
     sync_runs: bool = False  # run pipelines inline (tests, CLI)
     sql_allow_dir: Path | None = None  # read-only SQL sources must live here (sqlite)
 

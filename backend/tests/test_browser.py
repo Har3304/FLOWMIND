@@ -54,7 +54,7 @@ def server(tmp_path_factory):
     s.bind(("127.0.0.1", 0))
     port = s.getsockname()[1]
     s.close()
-    env = {**os.environ, "FLOWMIND_DATABASE_URL": f"sqlite:///{tmp}/b.db", "FLOWMIND_DATA_DIR": str(tmp / "data"), "FLOWMIND_FRONTEND_DIST": str(DIST), "FLOWMIND_LLM_PROVIDER": "offline", "FLOWMIND_SYNC_RUNS": "0"}
+    env = {**os.environ, "FLOWMIND_DATABASE_URL": f"sqlite:///{tmp}/b.db", "FLOWMIND_DATA_DIR": str(tmp / "data"), "FLOWMIND_FRONTEND_DIST": str(DIST), "FLOWMIND_LLM_PROVIDER": "offline", "FLOWMIND_SYNC_RUNS": "0", "FLOWMIND_DEMO_RATE_LIMIT": "500"}
     for k in list(env):
         if k.lower() in ("http_proxy", "https_proxy", "all_proxy"):
             env.pop(k)
@@ -248,7 +248,7 @@ def test_six_presets_light_dark_contrast_and_state_preserved(browser, server):
 def test_responsive_no_overflow_and_touch_targets(browser, server, width, height):
     ctx, page = enter_demo(browser, server, width, height)
     out = {}
-    for link, slug in [("Decision lab", "decision"), ("Process map", "map"), ("Conformance", "conformance"), ("Import & connect", "sources"), ("Evidence & review", "evidence"), ("Settings", "settings")]:
+    for link, slug in [("Decision lab", "decision"), ("Investigate", "investigate"), ("Process map", "map"), ("Conformance", "conformance"), ("Import & connect", "sources"), ("Evidence & review", "evidence"), ("Settings", "settings")]:
         page.get_by_role("link", name=link).click()
         page.wait_for_timeout(350)
         o = page.evaluate(OVERLAP)
@@ -345,4 +345,54 @@ def test_reduced_motion_and_theme_import_validation(browser, server, tmp_path):
     page.get_by_role("button", name="Discard preview").click()
     assert page.locator("html").get_attribute("data-preset") == "field-notes"
     REPORT["reduced_motion_and_import_validation"] = "pass"
+    ctx.close()
+
+
+def test_investigation_maps_boxplot_case_table_and_model_views(browser, server):
+    ctx, page = enter_demo(browser, server)
+    c, _ = api_of(page, server)
+    # side-by-side maps: the modelled map differs only on the return transition, and by the API's own figure
+    card = page.locator(".card", has_text="Before and after, side by side")
+    assert card.locator("svg[aria-label='Observed process map']").count() == 1 and card.locator("svg[aria-label='Modelled process map']").count() == 1
+    rid = page.evaluate("sessionStorage.getItem('fm.run')")
+    sim = c.get(f"/runs/{rid}").json()["result"]["simulation"]
+    (eid, e), = sim["modeled_edges"].items()
+    changed = card.locator("svg[aria-label='Modelled process map'] .pedge.changed")
+    assert changed.count() == 1 and f"{e['mean_wait_h']['value']:.1f}".rstrip("0").rstrip(".") in changed.locator("text").text_content()
+    box = card.locator("g[role=img]").first.get_attribute("aria-label")
+    assert f"median {sim['boxplot']['observed']['median']:.1f}".rstrip("0").rstrip(".") in box
+    # per-case table -> evidence drilldown
+    tbl = page.locator(".card", has_text="Case by case")
+    assert "20 cases" in tbl.inner_text() and tbl.locator("tbody tr").first.locator("td").nth(1).inner_text() == "48"
+    tbl.locator("tbody tr").first.get_by_role("button").click()
+    page.get_by_text("1 cases in selected case").wait_for()
+    # adaptive investigation, offline planner, real steps from the server
+    page.get_by_role("link", name="Investigate").click()
+    page.get_by_role("button", name="Investigate", exact=True).click()
+    page.locator(".card", has_text="Recommendation").get_by_text("trial change", exact=True).wait_for(timeout=20000)
+    steps = page.locator(".card", has_text="Read as a").locator("ol.agents > li")
+    inv = c.get("/investigations").json()[0]
+    assert steps.count() == inv["steps"] >= 10 and inv["planner"] == "rules"
+    hyp = page.locator(".card", has_text="Competing explanations").inner_text()
+    assert "supported" in hyp and "refuted" in hyp
+    assert "none" in page.locator(".card", has_text="Usage").inner_text()  # no model call in offline mode, stated
+    page.screenshot(path=str(SHOTS / "investigate_1440.png"), full_page=True)
+    # a different objective takes a different route
+    page.get_by_role("button", name="Are we following the mandatory approval process?").click()
+    page.get_by_role("button", name="Investigate", exact=True).click()
+    page.locator(".card", has_text="Recommendation").get_by_text("review deviations", exact=True).wait_for(timeout=20000)
+    assert page.locator(".card", has_text="Competing explanations").count() == 0
+    # model views
+    page.get_by_role("link", name="Conformance").click()
+    mined = page.locator(".card", has_text="Mined from the log")
+    assert "repeat" in mined.inner_text().lower() and "fitness 1" in mined.inner_text()
+    page.get_by_text("Version history (1)").click()
+    page.screenshot(path=str(SHOTS / "conformance_models_1440.png"), full_page=True)
+    page.get_by_role("link", name="Decision lab").click()
+    page.screenshot(path=str(SHOTS / "decision_full_1440.png"), full_page=True)
+    page.get_by_role("link", name="Settings").click()
+    page.get_by_text("Audit log (").click()
+    assert page.locator(".card", has_text="Access and audit").locator("tbody tr").count() >= 2
+    assert page.errors == []
+    REPORT["investigation_and_model_views"] = "pass"
     ctx.close()
