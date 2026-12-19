@@ -1,0 +1,3362 @@
+{
+ "synthetic": true,
+ "provider_calls": 0,
+ "discovery_conformance": [
+  {
+   "structure": "sequence",
+   "seed": 1,
+   "truth_operators": {
+    "seq": 1
+   },
+   "found_operators": {
+    "seq": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     1,
+     1
+    ],
+    "invalid_rejected": [
+     8,
+     8
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     1,
+     1
+    ],
+    "invalid_rejected": [
+     8,
+     8
+    ]
+   },
+   "variants": {
+    "found": 1,
+    "truth": 1,
+    "raw_rows_count": 6
+   },
+   "conformance": {
+    "verdict_correct": [
+     9,
+     9
+    ],
+    "kind_correct": [
+     8,
+     8
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "sequence",
+   "seed": 2,
+   "truth_operators": {
+    "seq": 1
+   },
+   "found_operators": {
+    "seq": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     1,
+     1
+    ],
+    "invalid_rejected": [
+     8,
+     8
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     1,
+     1
+    ],
+    "invalid_rejected": [
+     8,
+     8
+    ]
+   },
+   "variants": {
+    "found": 1,
+    "truth": 1,
+    "raw_rows_count": 6
+   },
+   "conformance": {
+    "verdict_correct": [
+     9,
+     9
+    ],
+    "kind_correct": [
+     8,
+     8
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "sequence",
+   "seed": 3,
+   "truth_operators": {
+    "seq": 1
+   },
+   "found_operators": {
+    "seq": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     1,
+     1
+    ],
+    "invalid_rejected": [
+     8,
+     8
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     1,
+     1
+    ],
+    "invalid_rejected": [
+     8,
+     8
+    ]
+   },
+   "variants": {
+    "found": 1,
+    "truth": 1,
+    "raw_rows_count": 7
+   },
+   "conformance": {
+    "verdict_correct": [
+     9,
+     9
+    ],
+    "kind_correct": [
+     8,
+     8
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "sequence",
+   "seed": 4,
+   "truth_operators": {
+    "seq": 1
+   },
+   "found_operators": {
+    "seq": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     1,
+     1
+    ],
+    "invalid_rejected": [
+     8,
+     8
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     1,
+     1
+    ],
+    "invalid_rejected": [
+     8,
+     8
+    ]
+   },
+   "variants": {
+    "found": 1,
+    "truth": 1,
+    "raw_rows_count": 6
+   },
+   "conformance": {
+    "verdict_correct": [
+     9,
+     9
+    ],
+    "kind_correct": [
+     8,
+     8
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "sequence",
+   "seed": 5,
+   "truth_operators": {
+    "seq": 1
+   },
+   "found_operators": {
+    "seq": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     1,
+     1
+    ],
+    "invalid_rejected": [
+     8,
+     8
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     1,
+     1
+    ],
+    "invalid_rejected": [
+     8,
+     8
+    ]
+   },
+   "variants": {
+    "found": 1,
+    "truth": 1,
+    "raw_rows_count": 7
+   },
+   "conformance": {
+    "verdict_correct": [
+     9,
+     9
+    ],
+    "kind_correct": [
+     8,
+     8
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "choice",
+   "seed": 1,
+   "truth_operators": {
+    "seq": 1,
+    "xor": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "xor": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     7,
+     7
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     7,
+     7
+    ]
+   },
+   "variants": {
+    "found": 2,
+    "truth": 2,
+    "raw_rows_count": 10
+   },
+   "conformance": {
+    "verdict_correct": [
+     9,
+     9
+    ],
+    "kind_correct": [
+     7,
+     7
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "choice",
+   "seed": 2,
+   "truth_operators": {
+    "seq": 1,
+    "xor": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "xor": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     7,
+     7
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     7,
+     7
+    ]
+   },
+   "variants": {
+    "found": 2,
+    "truth": 2,
+    "raw_rows_count": 9
+   },
+   "conformance": {
+    "verdict_correct": [
+     9,
+     9
+    ],
+    "kind_correct": [
+     7,
+     7
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "choice",
+   "seed": 3,
+   "truth_operators": {
+    "seq": 1,
+    "xor": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "xor": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     7,
+     7
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     7,
+     7
+    ]
+   },
+   "variants": {
+    "found": 2,
+    "truth": 2,
+    "raw_rows_count": 10
+   },
+   "conformance": {
+    "verdict_correct": [
+     9,
+     9
+    ],
+    "kind_correct": [
+     7,
+     7
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "choice",
+   "seed": 4,
+   "truth_operators": {
+    "seq": 1,
+    "xor": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "xor": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     7,
+     7
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     7,
+     7
+    ]
+   },
+   "variants": {
+    "found": 2,
+    "truth": 2,
+    "raw_rows_count": 9
+   },
+   "conformance": {
+    "verdict_correct": [
+     9,
+     9
+    ],
+    "kind_correct": [
+     7,
+     7
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "choice",
+   "seed": 5,
+   "truth_operators": {
+    "seq": 1,
+    "xor": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "xor": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     7,
+     7
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     7,
+     7
+    ]
+   },
+   "variants": {
+    "found": 2,
+    "truth": 2,
+    "raw_rows_count": 10
+   },
+   "conformance": {
+    "verdict_correct": [
+     9,
+     9
+    ],
+    "kind_correct": [
+     7,
+     7
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "parallel",
+   "seed": 1,
+   "truth_operators": {
+    "seq": 1,
+    "and": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "and": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     12,
+     12
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     10,
+     12
+    ]
+   },
+   "variants": {
+    "found": 2,
+    "truth": 2,
+    "raw_rows_count": 8
+   },
+   "conformance": {
+    "verdict_correct": [
+     14,
+     14
+    ],
+    "kind_correct": [
+     12,
+     12
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "parallel",
+   "seed": 2,
+   "truth_operators": {
+    "seq": 1,
+    "and": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "and": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     12,
+     12
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     10,
+     12
+    ]
+   },
+   "variants": {
+    "found": 2,
+    "truth": 2,
+    "raw_rows_count": 9
+   },
+   "conformance": {
+    "verdict_correct": [
+     14,
+     14
+    ],
+    "kind_correct": [
+     12,
+     12
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "parallel",
+   "seed": 3,
+   "truth_operators": {
+    "seq": 1,
+    "and": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "and": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     12,
+     12
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     10,
+     12
+    ]
+   },
+   "variants": {
+    "found": 2,
+    "truth": 2,
+    "raw_rows_count": 8
+   },
+   "conformance": {
+    "verdict_correct": [
+     14,
+     14
+    ],
+    "kind_correct": [
+     12,
+     12
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "parallel",
+   "seed": 4,
+   "truth_operators": {
+    "seq": 1,
+    "and": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "and": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     12,
+     12
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     10,
+     12
+    ]
+   },
+   "variants": {
+    "found": 2,
+    "truth": 2,
+    "raw_rows_count": 7
+   },
+   "conformance": {
+    "verdict_correct": [
+     14,
+     14
+    ],
+    "kind_correct": [
+     12,
+     12
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "parallel",
+   "seed": 5,
+   "truth_operators": {
+    "seq": 1,
+    "and": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "and": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     12,
+     12
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     10,
+     12
+    ]
+   },
+   "variants": {
+    "found": 2,
+    "truth": 2,
+    "raw_rows_count": 7
+   },
+   "conformance": {
+    "verdict_correct": [
+     14,
+     14
+    ],
+    "kind_correct": [
+     12,
+     12
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "loop",
+   "seed": 1,
+   "truth_operators": {
+    "seq": 1,
+    "loop": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "loop": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     4,
+     4
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     4,
+     4
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "variants": {
+    "found": 5,
+    "truth": 5,
+    "raw_rows_count": 15
+   },
+   "conformance": {
+    "verdict_correct": [
+     64,
+     64
+    ],
+    "kind_correct": [
+     35,
+     60
+    ]
+   },
+   "rework": {
+    "found": 47,
+    "truth": 47
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "loop",
+   "seed": 2,
+   "truth_operators": {
+    "seq": 1,
+    "loop": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "loop": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     4,
+     4
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     4,
+     4
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "variants": {
+    "found": 5,
+    "truth": 5,
+    "raw_rows_count": 16
+   },
+   "conformance": {
+    "verdict_correct": [
+     64,
+     64
+    ],
+    "kind_correct": [
+     33,
+     60
+    ]
+   },
+   "rework": {
+    "found": 36,
+    "truth": 36
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "loop",
+   "seed": 3,
+   "truth_operators": {
+    "seq": 1,
+    "loop": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "loop": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     4,
+     4
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     4,
+     4
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "variants": {
+    "found": 4,
+    "truth": 4,
+    "raw_rows_count": 11
+   },
+   "conformance": {
+    "verdict_correct": [
+     64,
+     64
+    ],
+    "kind_correct": [
+     31,
+     60
+    ]
+   },
+   "rework": {
+    "found": 47,
+    "truth": 47
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "loop",
+   "seed": 4,
+   "truth_operators": {
+    "seq": 1,
+    "loop": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "loop": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     4,
+     4
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     4,
+     4
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "variants": {
+    "found": 5,
+    "truth": 5,
+    "raw_rows_count": 15
+   },
+   "conformance": {
+    "verdict_correct": [
+     64,
+     64
+    ],
+    "kind_correct": [
+     36,
+     60
+    ]
+   },
+   "rework": {
+    "found": 36,
+    "truth": 36
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "loop",
+   "seed": 5,
+   "truth_operators": {
+    "seq": 1,
+    "loop": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "loop": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     4,
+     4
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     4,
+     4
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "variants": {
+    "found": 5,
+    "truth": 5,
+    "raw_rows_count": 13
+   },
+   "conformance": {
+    "verdict_correct": [
+     64,
+     64
+    ],
+    "kind_correct": [
+     41,
+     60
+    ]
+   },
+   "rework": {
+    "found": 39,
+    "truth": 39
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "optional",
+   "seed": 1,
+   "truth_operators": {
+    "seq": 1,
+    "opt": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "opt": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     11,
+     11
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     11,
+     11
+    ]
+   },
+   "variants": {
+    "found": 2,
+    "truth": 2,
+    "raw_rows_count": 9
+   },
+   "conformance": {
+    "verdict_correct": [
+     13,
+     13
+    ],
+    "kind_correct": [
+     10,
+     11
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "optional",
+   "seed": 2,
+   "truth_operators": {
+    "seq": 1,
+    "opt": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "opt": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     11,
+     11
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     11,
+     11
+    ]
+   },
+   "variants": {
+    "found": 2,
+    "truth": 2,
+    "raw_rows_count": 10
+   },
+   "conformance": {
+    "verdict_correct": [
+     13,
+     13
+    ],
+    "kind_correct": [
+     10,
+     11
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "optional",
+   "seed": 3,
+   "truth_operators": {
+    "seq": 1,
+    "opt": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "opt": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     11,
+     11
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     11,
+     11
+    ]
+   },
+   "variants": {
+    "found": 2,
+    "truth": 2,
+    "raw_rows_count": 8
+   },
+   "conformance": {
+    "verdict_correct": [
+     13,
+     13
+    ],
+    "kind_correct": [
+     10,
+     11
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "optional",
+   "seed": 4,
+   "truth_operators": {
+    "seq": 1,
+    "opt": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "opt": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     11,
+     11
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     11,
+     11
+    ]
+   },
+   "variants": {
+    "found": 2,
+    "truth": 2,
+    "raw_rows_count": 12
+   },
+   "conformance": {
+    "verdict_correct": [
+     13,
+     13
+    ],
+    "kind_correct": [
+     10,
+     11
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "optional",
+   "seed": 5,
+   "truth_operators": {
+    "seq": 1,
+    "opt": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "opt": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     11,
+     11
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     2,
+     2
+    ],
+    "invalid_rejected": [
+     11,
+     11
+    ]
+   },
+   "variants": {
+    "found": 2,
+    "truth": 2,
+    "raw_rows_count": 9
+   },
+   "conformance": {
+    "verdict_correct": [
+     13,
+     13
+    ],
+    "kind_correct": [
+     10,
+     11
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "claims",
+   "seed": 1,
+   "truth_operators": {
+    "seq": 3,
+    "loop": 1,
+    "xor": 1,
+    "opt": 1
+   },
+   "found_operators": {
+    "seq": 3,
+    "loop": 1,
+    "xor": 1,
+    "opt": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     10,
+     10
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     10,
+     10
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "variants": {
+    "found": 13,
+    "truth": 13,
+    "raw_rows_count": 24
+   },
+   "conformance": {
+    "verdict_correct": [
+     70,
+     70
+    ],
+    "kind_correct": [
+     58,
+     60
+    ]
+   },
+   "rework": {
+    "found": 42,
+    "truth": 42
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "claims",
+   "seed": 2,
+   "truth_operators": {
+    "seq": 3,
+    "loop": 1,
+    "xor": 1,
+    "opt": 1
+   },
+   "found_operators": {
+    "seq": 3,
+    "loop": 1,
+    "xor": 1,
+    "opt": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     11,
+     11
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     11,
+     11
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "variants": {
+    "found": 12,
+    "truth": 12,
+    "raw_rows_count": 23
+   },
+   "conformance": {
+    "verdict_correct": [
+     71,
+     71
+    ],
+    "kind_correct": [
+     57,
+     60
+    ]
+   },
+   "rework": {
+    "found": 41,
+    "truth": 41
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "claims",
+   "seed": 3,
+   "truth_operators": {
+    "seq": 3,
+    "loop": 1,
+    "xor": 1,
+    "opt": 1
+   },
+   "found_operators": {
+    "seq": 3,
+    "loop": 1,
+    "xor": 1,
+    "opt": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     11,
+     11
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     11,
+     11
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "variants": {
+    "found": 12,
+    "truth": 12,
+    "raw_rows_count": 20
+   },
+   "conformance": {
+    "verdict_correct": [
+     71,
+     71
+    ],
+    "kind_correct": [
+     58,
+     60
+    ]
+   },
+   "rework": {
+    "found": 42,
+    "truth": 42
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "claims",
+   "seed": 4,
+   "truth_operators": {
+    "seq": 3,
+    "loop": 1,
+    "xor": 1,
+    "opt": 1
+   },
+   "found_operators": {
+    "seq": 3,
+    "loop": 1,
+    "xor": 1,
+    "opt": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     9,
+     9
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     9,
+     9
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "variants": {
+    "found": 12,
+    "truth": 12,
+    "raw_rows_count": 22
+   },
+   "conformance": {
+    "verdict_correct": [
+     69,
+     69
+    ],
+    "kind_correct": [
+     60,
+     60
+    ]
+   },
+   "rework": {
+    "found": 34,
+    "truth": 34
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "claims",
+   "seed": 5,
+   "truth_operators": {
+    "seq": 3,
+    "loop": 1,
+    "xor": 1,
+    "opt": 1
+   },
+   "found_operators": {
+    "seq": 3,
+    "loop": 1,
+    "xor": 1,
+    "opt": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     10,
+     10
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     10,
+     10
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "variants": {
+    "found": 9,
+    "truth": 9,
+    "raw_rows_count": 20
+   },
+   "conformance": {
+    "verdict_correct": [
+     70,
+     70
+    ],
+    "kind_correct": [
+     58,
+     60
+    ]
+   },
+   "rework": {
+    "found": 39,
+    "truth": 39
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "onboarding",
+   "seed": 1,
+   "truth_operators": {
+    "seq": 1,
+    "and": 1,
+    "opt": 1,
+    "xor": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "and": 1,
+    "opt": 1,
+    "xor": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     16,
+     16
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     16,
+     16
+    ],
+    "invalid_rejected": [
+     51,
+     60
+    ]
+   },
+   "variants": {
+    "found": 16,
+    "truth": 16,
+    "raw_rows_count": 25
+   },
+   "conformance": {
+    "verdict_correct": [
+     76,
+     76
+    ],
+    "kind_correct": [
+     59,
+     60
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "onboarding",
+   "seed": 2,
+   "truth_operators": {
+    "seq": 1,
+    "and": 1,
+    "opt": 1,
+    "xor": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "and": 1,
+    "opt": 1,
+    "xor": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     16,
+     16
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     16,
+     16
+    ],
+    "invalid_rejected": [
+     49,
+     60
+    ]
+   },
+   "variants": {
+    "found": 16,
+    "truth": 16,
+    "raw_rows_count": 27
+   },
+   "conformance": {
+    "verdict_correct": [
+     76,
+     76
+    ],
+    "kind_correct": [
+     58,
+     60
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "onboarding",
+   "seed": 3,
+   "truth_operators": {
+    "seq": 1,
+    "and": 1,
+    "opt": 1,
+    "xor": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "and": 1,
+    "opt": 1,
+    "xor": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     16,
+     16
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     16,
+     16
+    ],
+    "invalid_rejected": [
+     52,
+     60
+    ]
+   },
+   "variants": {
+    "found": 16,
+    "truth": 16,
+    "raw_rows_count": 26
+   },
+   "conformance": {
+    "verdict_correct": [
+     76,
+     76
+    ],
+    "kind_correct": [
+     59,
+     60
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "onboarding",
+   "seed": 4,
+   "truth_operators": {
+    "seq": 1,
+    "and": 1,
+    "opt": 1,
+    "xor": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "and": 1,
+    "opt": 1,
+    "xor": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     16,
+     16
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     16,
+     16
+    ],
+    "invalid_rejected": [
+     51,
+     60
+    ]
+   },
+   "variants": {
+    "found": 16,
+    "truth": 16,
+    "raw_rows_count": 26
+   },
+   "conformance": {
+    "verdict_correct": [
+     76,
+     76
+    ],
+    "kind_correct": [
+     60,
+     60
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  },
+  {
+   "structure": "onboarding",
+   "seed": 5,
+   "truth_operators": {
+    "seq": 1,
+    "and": 1,
+    "opt": 1,
+    "xor": 1
+   },
+   "found_operators": {
+    "seq": 1,
+    "and": 1,
+    "opt": 1,
+    "xor": 1
+   },
+   "structure_match": true,
+   "discovery": {
+    "valid_accepted": [
+     16,
+     16
+    ],
+    "invalid_rejected": [
+     60,
+     60
+    ]
+   },
+   "dfg_baseline": {
+    "valid_accepted": [
+     16,
+     16
+    ],
+    "invalid_rejected": [
+     51,
+     60
+    ]
+   },
+   "variants": {
+    "found": 16,
+    "truth": 16,
+    "raw_rows_count": 26
+   },
+   "conformance": {
+    "verdict_correct": [
+     76,
+     76
+    ],
+    "kind_correct": [
+     60,
+     60
+    ]
+   },
+   "rework": {
+    "found": 0,
+    "truth": 0
+   },
+   "quarantined": 4,
+   "incomplete": 5
+  }
+ ],
+ "recommendations": [
+  {
+   "scenario": "loop",
+   "seed": 1,
+   "expected_change": true,
+   "expected_cause": "loop_wait",
+   "deterministic": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "baseline": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "agentic": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "loop_wait"
+    ],
+    "steps": 12,
+    "ms": 62.489196000115044,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "loop",
+   "seed": 2,
+   "expected_change": true,
+   "expected_cause": "loop_wait",
+   "deterministic": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "baseline": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "agentic": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "loop_wait"
+    ],
+    "steps": 12,
+    "ms": 64.79269700002988,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "loop",
+   "seed": 3,
+   "expected_change": true,
+   "expected_cause": "loop_wait",
+   "deterministic": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "baseline": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "agentic": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "loop_wait"
+    ],
+    "steps": 12,
+    "ms": 67.44429299988042,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "loop",
+   "seed": 4,
+   "expected_change": true,
+   "expected_cause": "loop_wait",
+   "deterministic": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "baseline": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "agentic": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "loop_wait"
+    ],
+    "steps": 12,
+    "ms": 67.0644199999515,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "loop",
+   "seed": 5,
+   "expected_change": true,
+   "expected_cause": "loop_wait",
+   "deterministic": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "baseline": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "agentic": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "loop_wait"
+    ],
+    "steps": 12,
+    "ms": 86.19391399997767,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "loop",
+   "seed": 6,
+   "expected_change": true,
+   "expected_cause": "loop_wait",
+   "deterministic": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "baseline": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "agentic": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "loop_wait"
+    ],
+    "steps": 12,
+    "ms": 69.2159459999857,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "loop",
+   "seed": 7,
+   "expected_change": true,
+   "expected_cause": "loop_wait",
+   "deterministic": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "baseline": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "agentic": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "loop_wait"
+    ],
+    "steps": 12,
+    "ms": 61.68627200008814,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "loop",
+   "seed": 8,
+   "expected_change": true,
+   "expected_cause": "loop_wait",
+   "deterministic": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "baseline": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "agentic": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "loop_wait"
+    ],
+    "steps": 12,
+    "ms": 64.11409900010767,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "loop",
+   "seed": 9,
+   "expected_change": true,
+   "expected_cause": "loop_wait",
+   "deterministic": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "baseline": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "agentic": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "loop_wait"
+    ],
+    "steps": 12,
+    "ms": 65.02067499991426,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "loop",
+   "seed": 10,
+   "expected_change": true,
+   "expected_cause": "loop_wait",
+   "deterministic": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "baseline": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "agentic": {
+    "recommends_change": true,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "loop_wait"
+    ],
+    "steps": 12,
+    "ms": 85.20169899998109,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "none",
+   "seed": 1,
+   "expected_change": false,
+   "expected_cause": null,
+   "deterministic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false,
+    "supported": [
+     "workload"
+    ],
+    "steps": 8,
+    "ms": 8.181716000080996,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "none",
+   "seed": 2,
+   "expected_change": false,
+   "expected_cause": null,
+   "deterministic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [],
+    "steps": 8,
+    "ms": 7.569970999838915,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "none",
+   "seed": 3,
+   "expected_change": false,
+   "expected_cause": null,
+   "deterministic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [],
+    "steps": 8,
+    "ms": 9.767405000047802,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "none",
+   "seed": 4,
+   "expected_change": false,
+   "expected_cause": null,
+   "deterministic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [],
+    "steps": 8,
+    "ms": 9.541316999957417,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "none",
+   "seed": 5,
+   "expected_change": false,
+   "expected_cause": null,
+   "deterministic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [],
+    "steps": 8,
+    "ms": 6.971131000000241,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "none",
+   "seed": 6,
+   "expected_change": false,
+   "expected_cause": null,
+   "deterministic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [],
+    "steps": 8,
+    "ms": 7.33703100013372,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "none",
+   "seed": 7,
+   "expected_change": false,
+   "expected_cause": null,
+   "deterministic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [],
+    "steps": 8,
+    "ms": 6.570102999830851,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "none",
+   "seed": 8,
+   "expected_change": false,
+   "expected_cause": null,
+   "deterministic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [],
+    "steps": 8,
+    "ms": 9.564154000145209,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "none",
+   "seed": 9,
+   "expected_change": false,
+   "expected_cause": null,
+   "deterministic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [],
+    "steps": 8,
+    "ms": 11.208438999801729,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "none",
+   "seed": 10,
+   "expected_change": false,
+   "expected_cause": null,
+   "deterministic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [],
+    "steps": 8,
+    "ms": 7.347646999960489,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "slow_step",
+   "seed": 1,
+   "expected_change": false,
+   "expected_cause": "slow_step",
+   "deterministic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "slow_step"
+    ],
+    "steps": 9,
+    "ms": 5.320144999814147,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 1
+   }
+  },
+  {
+   "scenario": "slow_step",
+   "seed": 2,
+   "expected_change": false,
+   "expected_cause": "slow_step",
+   "deterministic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "slow_step"
+    ],
+    "steps": 9,
+    "ms": 8.325224999907732,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 1
+   }
+  },
+  {
+   "scenario": "slow_step",
+   "seed": 3,
+   "expected_change": false,
+   "expected_cause": "slow_step",
+   "deterministic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "slow_step"
+    ],
+    "steps": 9,
+    "ms": 10.003012999959537,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 1
+   }
+  },
+  {
+   "scenario": "slow_step",
+   "seed": 4,
+   "expected_change": false,
+   "expected_cause": "slow_step",
+   "deterministic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "slow_step"
+    ],
+    "steps": 9,
+    "ms": 7.085102000019106,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 1
+   }
+  },
+  {
+   "scenario": "slow_step",
+   "seed": 5,
+   "expected_change": false,
+   "expected_cause": "slow_step",
+   "deterministic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "slow_step"
+    ],
+    "steps": 9,
+    "ms": 7.682333999809998,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 1
+   }
+  },
+  {
+   "scenario": "slow_step",
+   "seed": 6,
+   "expected_change": false,
+   "expected_cause": "slow_step",
+   "deterministic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "slow_step"
+    ],
+    "steps": 9,
+    "ms": 8.010061999812024,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 1
+   }
+  },
+  {
+   "scenario": "slow_step",
+   "seed": 7,
+   "expected_change": false,
+   "expected_cause": "slow_step",
+   "deterministic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "slow_step"
+    ],
+    "steps": 9,
+    "ms": 7.160460000022795,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 1
+   }
+  },
+  {
+   "scenario": "slow_step",
+   "seed": 8,
+   "expected_change": false,
+   "expected_cause": "slow_step",
+   "deterministic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "slow_step"
+    ],
+    "steps": 9,
+    "ms": 6.755711999858249,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 1
+   }
+  },
+  {
+   "scenario": "slow_step",
+   "seed": 9,
+   "expected_change": false,
+   "expected_cause": "slow_step",
+   "deterministic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "slow_step"
+    ],
+    "steps": 9,
+    "ms": 7.708393000029901,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 1
+   }
+  },
+  {
+   "scenario": "slow_step",
+   "seed": 10,
+   "expected_change": false,
+   "expected_cause": "slow_step",
+   "deterministic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "slow_step"
+    ],
+    "steps": 9,
+    "ms": 6.641864999892277,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 1
+   }
+  },
+  {
+   "scenario": "cohort",
+   "seed": 1,
+   "expected_change": false,
+   "expected_cause": "cohort",
+   "deterministic": {
+    "recommends_change": true,
+    "action_correct": false,
+    "cause_correct": false
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "cohort",
+     "slow_step"
+    ],
+    "steps": 9,
+    "ms": 10.574885000096401,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "cohort",
+   "seed": 2,
+   "expected_change": false,
+   "expected_cause": "cohort",
+   "deterministic": {
+    "recommends_change": true,
+    "action_correct": false,
+    "cause_correct": false
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "cohort",
+     "slow_step"
+    ],
+    "steps": 10,
+    "ms": 8.792706999884103,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 1
+   }
+  },
+  {
+   "scenario": "cohort",
+   "seed": 3,
+   "expected_change": false,
+   "expected_cause": "cohort",
+   "deterministic": {
+    "recommends_change": true,
+    "action_correct": false,
+    "cause_correct": false
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "cohort",
+     "slow_step"
+    ],
+    "steps": 9,
+    "ms": 10.044519000075525,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "cohort",
+   "seed": 4,
+   "expected_change": false,
+   "expected_cause": "cohort",
+   "deterministic": {
+    "recommends_change": true,
+    "action_correct": false,
+    "cause_correct": false
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "cohort",
+     "slow_step"
+    ],
+    "steps": 9,
+    "ms": 8.485845999985031,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "cohort",
+   "seed": 5,
+   "expected_change": false,
+   "expected_cause": "cohort",
+   "deterministic": {
+    "recommends_change": true,
+    "action_correct": false,
+    "cause_correct": false
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "cohort",
+     "period",
+     "slow_step"
+    ],
+    "steps": 9,
+    "ms": 10.368185000061203,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "cohort",
+   "seed": 6,
+   "expected_change": false,
+   "expected_cause": "cohort",
+   "deterministic": {
+    "recommends_change": true,
+    "action_correct": false,
+    "cause_correct": false
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "cohort",
+     "slow_step"
+    ],
+    "steps": 9,
+    "ms": 6.401413000048706,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "cohort",
+   "seed": 7,
+   "expected_change": false,
+   "expected_cause": "cohort",
+   "deterministic": {
+    "recommends_change": true,
+    "action_correct": false,
+    "cause_correct": false
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "cohort",
+     "slow_step"
+    ],
+    "steps": 9,
+    "ms": 7.240666999905443,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "cohort",
+   "seed": 8,
+   "expected_change": false,
+   "expected_cause": "cohort",
+   "deterministic": {
+    "recommends_change": true,
+    "action_correct": false,
+    "cause_correct": false
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "cohort",
+     "slow_step"
+    ],
+    "steps": 10,
+    "ms": 7.0474050000939314,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 1
+   }
+  },
+  {
+   "scenario": "cohort",
+   "seed": 9,
+   "expected_change": false,
+   "expected_cause": "cohort",
+   "deterministic": {
+    "recommends_change": true,
+    "action_correct": false,
+    "cause_correct": false
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "cohort",
+     "period",
+     "slow_step"
+    ],
+    "steps": 9,
+    "ms": 6.998122999902989,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  },
+  {
+   "scenario": "cohort",
+   "seed": 10,
+   "expected_change": false,
+   "expected_cause": "cohort",
+   "deterministic": {
+    "recommends_change": true,
+    "action_correct": false,
+    "cause_correct": false
+   },
+   "baseline": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": false
+   },
+   "agentic": {
+    "recommends_change": false,
+    "action_correct": true,
+    "cause_correct": true,
+    "supported": [
+     "cohort",
+     "slow_step"
+    ],
+    "steps": 9,
+    "ms": 7.2257210001680505,
+    "model_calls": 0,
+    "tokens": 0,
+    "evidence_requests": 0
+   }
+  }
+ ],
+ "simulation": [
+  {
+   "seed": 1,
+   "true_fraction": 0.6155341787616888,
+   "projected_h": 26.174185185185188,
+   "observed_h": 20.126037037037033,
+   "ape_simulation": 0.30051361512542296,
+   "ape_no_change_baseline": 1.6010272302508457
+  },
+  {
+   "seed": 2,
+   "true_fraction": 0.4744281203867509,
+   "projected_h": 26.874439814814817,
+   "observed_h": 28.248824074074076,
+   "ape_simulation": 0.048652795445762544,
+   "ape_no_change_baseline": 0.9026944091084749
+  },
+  {
+   "seed": 3,
+   "true_fraction": 0.34086723319403767,
+   "projected_h": 34.00666203703704,
+   "observed_h": 44.82977777777778,
+   "ape_simulation": 0.2414269326605001,
+   "ape_no_change_baseline": 0.5171461346789998
+  },
+  {
+   "seed": 4,
+   "true_fraction": 0.3788757854308471,
+   "projected_h": 34.25077314814815,
+   "observed_h": 42.547925925925924,
+   "ape_simulation": 0.1950072206157065,
+   "ape_no_change_baseline": 0.609985558768587
+  },
+  {
+   "seed": 5,
+   "true_fraction": 0.5555760860133373,
+   "projected_h": 31.808282407407408,
+   "observed_h": 28.27264814814815,
+   "ape_simulation": 0.1250549379291462,
+   "ape_no_change_baseline": 1.2501098758582925
+  },
+  {
+   "seed": 6,
+   "true_fraction": 0.46745875346739935,
+   "projected_h": 26.970824074074073,
+   "observed_h": 28.726083333333335,
+   "ape_simulation": 0.06110332685773713,
+   "ape_no_change_baseline": 0.8777933462845258
+  },
+  {
+   "seed": 7,
+   "true_fraction": 0.37583509554820127,
+   "projected_h": 28.887597222222222,
+   "observed_h": 36.06117592592592,
+   "ape_simulation": 0.1989280304790701,
+   "ape_no_change_baseline": 0.6021439390418598
+  },
+  {
+   "seed": 8,
+   "true_fraction": 0.20027346403678425,
+   "projected_h": 29.415004629629628,
+   "observed_h": 47.04786111111111,
+   "ape_simulation": 0.3747855070358809,
+   "ape_no_change_baseline": 0.2504289859282381
+  },
+  {
+   "seed": 9,
+   "true_fraction": 0.35222657489990583,
+   "projected_h": 24.808944444444442,
+   "observed_h": 32.14111111111111,
+   "ape_simulation": 0.2281242437860822,
+   "ape_no_change_baseline": 0.5437515124278356
+  },
+  {
+   "seed": 10,
+   "true_fraction": 0.37972300409151744,
+   "projected_h": 29.036305555555554,
+   "observed_h": 36.021055555555556,
+   "ape_simulation": 0.19390742143098408,
+   "ape_no_change_baseline": 0.6121851571380318
+  },
+  {
+   "seed": 11,
+   "true_fraction": 0.7107549021077513,
+   "projected_h": 27.280726851851853,
+   "observed_h": 15.781537037037037,
+   "ape_simulation": 0.7286482798112657,
+   "ape_no_change_baseline": 2.4572965596225314
+  },
+  {
+   "seed": 12,
+   "true_fraction": 0.47921377594198744,
+   "projected_h": 23.640027777777778,
+   "observed_h": 24.62275925925926,
+   "ape_simulation": 0.039911509150296884,
+   "ape_no_change_baseline": 0.9201769816994062
+  },
+  {
+   "seed": 13,
+   "true_fraction": 0.5309933329001923,
+   "projected_h": 29.534717592592592,
+   "observed_h": 27.70389814814815,
+   "ape_simulation": 0.06608526477588224,
+   "ape_no_change_baseline": 1.1321705295517646
+  },
+  {
+   "seed": 14,
+   "true_fraction": 0.39376219735969165,
+   "projected_h": 29.864675925925926,
+   "observed_h": 36.210120370370376,
+   "ape_simulation": 0.17523952915762,
+   "ape_no_change_baseline": 0.6495209416847599
+  },
+  {
+   "seed": 15,
+   "true_fraction": 0.6061880414526779,
+   "projected_h": 28.960106481481482,
+   "observed_h": 22.809574074074074,
+   "ape_simulation": 0.2696469643595079,
+   "ape_no_change_baseline": 1.5392939287190157
+  },
+  {
+   "seed": 16,
+   "true_fraction": 0.2887548058609374,
+   "projected_h": 24.94197685185185,
+   "observed_h": 35.47966666666667,
+   "ape_simulation": 0.2970064491816387,
+   "ape_no_change_baseline": 0.4059871016367225
+  },
+  {
+   "seed": 17,
+   "true_fraction": 0.44287478447989914,
+   "projected_h": 21.343782407407407,
+   "observed_h": 23.782249999999998,
+   "ape_simulation": 0.10253309054410711,
+   "ape_no_change_baseline": 0.7949338189117858
+  },
+  {
+   "seed": 18,
+   "true_fraction": 0.6887827143289005,
+   "projected_h": 26.953231481481485,
+   "observed_h": 16.776500000000002,
+   "ape_simulation": 0.6066063530224708,
+   "ape_no_change_baseline": 2.213212706044941
+  },
+  {
+   "seed": 19,
+   "true_fraction": 0.26898725179190286,
+   "projected_h": 25.693296296296296,
+   "observed_h": 37.56422222222223,
+   "ape_simulation": 0.3160168166320594,
+   "ape_no_change_baseline": 0.3679663667358813
+  },
+  {
+   "seed": 20,
+   "true_fraction": 0.3494237110678625,
+   "projected_h": 24.820425925925925,
+   "observed_h": 32.295129629629635,
+   "ape_simulation": 0.23144987462276465,
+   "ape_no_change_baseline": 0.5371002507544708
+  }
+ ],
+ "public_log": {
+  "file": "receipt.xes",
+  "bytes": 4285624,
+  "events": 8577,
+  "stats": {
+   "rows_read": 8577,
+   "rows_rejected": 0,
+   "rows_duplicate": 0,
+   "cases_total": 1434,
+   "cases_quarantined": 0
+  },
+  "issue_reasons": {},
+  "end_activity_assumed": [
+   "T10 Determine necessity to stop indication"
+  ],
+  "cases": {
+   "completed": 828,
+   "incomplete": 606,
+   "quarantined": 0,
+   "total": 1434
+  },
+  "variants_completed": 33,
+  "ingest_seconds": 0.2836675710000236,
+  "models": [
+   {
+    "noise": 0.0,
+    "operators": {
+     "seq": 5,
+     "and": 3,
+     "loop": 4,
+     "opt": 7,
+     "xor": 1
+    },
+    "activities": 15,
+    "train_fitness": 1.0,
+    "train_precision": 0.5189012782159369,
+    "holdout_fitting_cases": [
+     404,
+     414
+    ],
+    "holdout_log_fitness": 0.991901776384535,
+    "holdout_precision": 0.5463485703879075,
+    "seconds": 0.03534110299983695
+   },
+   {
+    "noise": 0.2,
+    "operators": {
+     "seq": 3,
+     "loop": 2,
+     "opt": 5,
+     "xor": 1
+    },
+    "activities": 15,
+    "train_fitness": 0.9767580452920143,
+    "train_precision": 0.9902642559109874,
+    "holdout_fitting_cases": [
+     352,
+     414
+    ],
+    "holdout_log_fitness": 0.9674556213017751,
+    "holdout_precision": 0.827688651218063,
+    "seconds": 0.018694128000106502
+   },
+   {
+    "noise": 0.5,
+    "operators": {
+     "seq": 4,
+     "loop": 2,
+     "xor": 2,
+     "opt": 3
+    },
+    "activities": 15,
+    "train_fitness": 0.9757647993643226,
+    "train_precision": 0.9943392118441106,
+    "holdout_fitting_cases": [
+     352,
+     414
+    ],
+    "holdout_log_fitness": 0.9670611439842209,
+    "holdout_precision": 0.8136471604405096,
+    "seconds": 0.019183015000180603
+   }
+  ],
+  "dfg_baseline_holdout_accept": [
+   403,
+   414
+  ],
+  "investigation": {
+   "seconds": 0.06978361799997401,
+   "steps": [
+    "profile_data",
+    "request_evidence",
+    "discover_process",
+    "rank_bottlenecks",
+    "test_hypothesis:loop_wait",
+    "test_hypothesis:slow_step",
+    "test_hypothesis:cohort",
+    "test_hypothesis:period",
+    "test_hypothesis:workload",
+    "validate_numbers"
+   ],
+   "hypotheses": {
+    "H-loop_wait": "refuted",
+    "H-slow_step": "supported",
+    "H-cohort": "inconclusive",
+    "H-period": "supported",
+    "H-workload": "refuted"
+   },
+   "decision": "investigate_other_cause",
+   "evidence_requests": [
+    "42% of cases are excluded (incomplete or ambiguous order). Resolve or complete them before relying on shares.",
+    "Case attributes (customer type, order size, channel) are needed to rule out a cohort effect."
+   ],
+   "rework_activity": "T07-2 Draft intern advice aspect 2",
+   "affected_share": 0.006038647342995169
+  }
+ },
+ "wall_seconds": 4.824862160000066
+}

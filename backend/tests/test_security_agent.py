@@ -236,3 +236,26 @@ def test_run_result_carries_discovered_model_boxplot_and_modelled_edges(client, 
     r2 = client.post(d["base"] + "/runs", json={"dataset_id": d["dataset_id"], "policy": {"kind": "reduce_rework_wait", "fraction": 0.5}}, headers=d["h"]).json()
     c = client.get(f"{d['base']}/runs/{r2['run_id']}", headers=d["h"]).json()["result"]["conformance"]
     assert c["model_kind"] == "tree" and c["conforming_cases"]["value"] == 100 and c["valid_alternative_paths"] == 2 and c["precision"]["value"] > 0.5
+
+
+def test_every_workspace_route_refuses_another_tenant(client, demo_ws):
+    """Exhaustive sweep: every route under /api/ws/{ws_id}, every method, with another tenant's valid token."""
+    from flowmind.api import app
+    d = demo_ws
+    intruder = auth(client.post("/api/demo/session").json()["token"])
+    fill = {"ws_id": d["workspace_id"], "run_id": d["run_id"], "ds_id": d["dataset_id"], "source_id": "0" * 32, "action_id": "0" * 32, "inv_id": "0" * 32, "user_id": "0" * 32, "alias": "C-000000", "verb": "approve"}
+    seen = 0
+    for r in app.routes:
+        path = getattr(r, "path", "")
+        if not path.startswith("/api/ws/{ws_id}"):
+            continue
+        url = path
+        for k, v in fill.items():
+            url = url.replace("{" + k + "}", v)
+        assert "{" not in url, path
+        for m in sorted(r.methods - {"HEAD", "OPTIONS"}):
+            resp = client.request(m, url, headers=intruder, json={} if m in ("POST", "PUT", "PATCH") else None)
+            assert resp.status_code == 404, (m, path, resp.status_code)
+            assert client.request(m, url, json={} if m in ("POST", "PUT", "PATCH") else None).status_code == 401, (m, path)
+            seen += 1
+    assert seen >= 35

@@ -13,8 +13,8 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
-from flowmind import demo, engine, ingest, sim  # noqa: E402
-from flowmind.security import pseudonym  # noqa: E402
+from flowmind import demo, engine, ingest, sim
+from flowmind.security import pseudonym
 
 SEEDS = list(range(1, 31))
 SECRET = "bench"
@@ -42,7 +42,7 @@ def one(seed):
     clean = defaultdict(list)
     for r in csv.DictReader(io.StringIO(text)):
         clean[r["order_id"]].append((datetime.fromisoformat(r["event_time"]), r["step"]))
-    true_completed = {c for c, v in clean.items() if sorted(v)[-1][1] == "Close"}
+    true_completed = {c for c, v in clean.items() if max(v)[1] == "Close"}
     true_rework = {c for c in true_completed if sum(1 for _, s in clean[c] if s == "Approve") > 1}
     true_variants = len({tuple(s for _, s in sorted(clean[c])) for c in true_completed})
     p = ingest.process_rows(rows, demo.DEMO_MAPPING, [], SECRET)

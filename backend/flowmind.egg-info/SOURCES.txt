@@ -1,5 +1,6 @@
 pyproject.toml
 flowmind/__init__.py
+flowmind/agent.py
 flowmind/api.py
 flowmind/cli.py
 flowmind/config.py
@@ -10,6 +11,7 @@ flowmind/ingest.py
 flowmind/llm.py
 flowmind/models.py
 flowmind/present.py
+flowmind/ptree.py
 flowmind/runs.py
 flowmind/security.py
 flowmind/service.py
@@ -22,3 +24,4 @@ flowmind.egg-info/top_level.txt
 tests/test_acceptance.py
 tests/test_api.py
 tests/test_browser.py
+tests/test_security_agent.py

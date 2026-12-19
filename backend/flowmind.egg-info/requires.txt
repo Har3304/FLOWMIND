@@ -8,8 +8,6 @@ httpx>=0.27
 python-multipart>=0.0.9
 defusedxml>=0.7
 tzdata
-
-[conformance-crosscheck]
 r4pm>=0.7
 
 [dev]
