@@ -14,6 +14,7 @@
  },
  "content_hash": "bbb8450d06c171395e8c5403d0a4b87028f662fa3691f7d3455ba7b25f3c559b",
  "analysis": {
+  "miner": "pm4py",
   "end_activities": [
    "Close"
   ],
@@ -61,7 +62,7 @@
      "kind": "observed",
      "value": 80,
      "unit": "cases",
-     "source": "pm4py.get_variants"
+     "source": "pm4py variant count"
     },
     "share": {
      "kind": "calculated",
@@ -98,7 +99,7 @@
      "kind": "observed",
      "value": 20,
      "unit": "cases",
-     "source": "pm4py.get_variants"
+     "source": "pm4py variant count"
     },
     "share": {
      "kind": "calculated",
@@ -192,7 +193,7 @@
      "kind": "observed",
      "value": 120,
      "unit": "transitions",
-     "source": "pm4py.discover_dfg"
+     "source": "pm4py directly-follows count"
     },
     "cases": {
      "kind": "observed",
@@ -234,7 +235,7 @@
      "kind": "observed",
      "value": 100,
      "unit": "transitions",
-     "source": "pm4py.discover_dfg"
+     "source": "pm4py directly-follows count"
     },
     "cases": {
      "kind": "observed",
@@ -276,7 +277,7 @@
      "kind": "observed",
      "value": 100,
      "unit": "transitions",
-     "source": "pm4py.discover_dfg"
+     "source": "pm4py directly-follows count"
     },
     "cases": {
      "kind": "observed",
@@ -318,7 +319,7 @@
      "kind": "observed",
      "value": 100,
      "unit": "transitions",
-     "source": "pm4py.discover_dfg"
+     "source": "pm4py directly-follows count"
     },
     "cases": {
      "kind": "observed",
@@ -360,7 +361,7 @@
      "kind": "observed",
      "value": 20,
      "unit": "transitions",
-     "source": "pm4py.discover_dfg"
+     "source": "pm4py directly-follows count"
     },
     "cases": {
      "kind": "observed",

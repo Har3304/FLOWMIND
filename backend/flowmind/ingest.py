@@ -355,7 +355,7 @@ def process_rows(rows: list[dict], mapping: dict, corrections: list[dict], secre
     n_quarantined_cases = 0
     for _case, evs in by_case.items():
         alias = evs[0].case_alias
-        evs.sort(key=lambda e: (e.ts, seq_vals.get(e.event_id, 0.0), e.row_no))
+        evs.sort(key=lambda e: (e.ts, seq_vals.get(e.event_id, 0.0), e.event_id))
         # An ambiguous tie: two completion events of different activities at the same instant with
         # nothing to order them. Row order is not evidence of process order.
         tied: list[Ev] = []
@@ -368,7 +368,7 @@ def process_rows(rows: list[dict], mapping: dict, corrections: list[dict], secre
             ids = {e.event_id for e in tied}
             if order and ids <= set(order):
                 rank = {eid: i for i, eid in enumerate(order)}
-                evs.sort(key=lambda e: (e.ts, rank.get(e.event_id, -1), e.row_no))
+                evs.sort(key=lambda e: (e.ts, rank.get(e.event_id, -1), e.event_id))
             else:
                 n_quarantined_cases += 1
                 for e in evs:

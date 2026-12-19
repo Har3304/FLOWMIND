@@ -107,7 +107,17 @@ def analyze(events: list[Ev], end_activities: list[str], focus_activity: str | N
     Extra case-hours for that case = time from the first to the last completion of A, i.e. the span
     of the loop. It is elapsed case time, not labour time and not a cost.
     """
-    pm4py = _pm4py()
+    # PM4Py (AGPL-3.0) is the default miner. FLOWMIND_MINER=builtin, or PM4Py being absent, uses the
+    # in-house trace scan for the graph and variants instead; see docs/licensing.md.
+    import os
+
+    pm4py = None
+    if os.environ.get("FLOWMIND_MINER", "pm4py") != "builtin":
+        try:
+            pm4py = _pm4py()
+        except ImportError:
+            pm4py = None
+    miner = "pm4py" if pm4py else "builtin"
     assumed_end = False
     if not end_activities:
         end_activities = infer_end_activities(events)
@@ -122,7 +132,16 @@ def analyze(events: list[Ev], end_activities: list[str], focus_activity: str | N
     dfg, starts, ends_ = ({}, {}, {})
     variants_pm = {}
     model_text = ""
-    if n:
+    if n and pm4py is None:
+        for c in done:
+            t = c.trace
+            variants_pm[t] = variants_pm.get(t, 0) + 1
+            starts[t[0]] = starts.get(t[0], 0) + 1
+            ends_[t[-1]] = ends_.get(t[-1], 0) + 1
+            for x, y in zip(t, t[1:], strict=False):
+                dfg[(x, y)] = dfg.get((x, y), 0) + 1
+        model_text = "(process-tree discovery needs PM4Py)"
+    elif n:
         df = _pm4py_frame(done)
         dfg, starts, ends_ = pm4py.discover_dfg(df)
         variants_pm = pm4py.get_variants(df)
@@ -150,7 +169,7 @@ def analyze(events: list[Ev], end_activities: list[str], focus_activity: str | N
         w = edge_waits[(a, b)]
         edges.append({
             "id": f"{a}\x1f{b}", "source": a, "target": b,
-            "count": q("observed", int(cnt), "transitions", "pm4py.discover_dfg"),
+            "count": q("observed", int(cnt), "transitions", f"{miner} directly-follows count"),
             "cases": q("observed", len(edge_cases[(a, b)]), "cases", "trace scan"),
             "mean_wait_h": q("calculated", statistics.fmean(w) if w else 0.0, "hours", "mean(completion[b]-completion[a])"),
             "median_wait_h": q("calculated", statistics.median(w) if w else 0.0, "hours", "median(completion[b]-completion[a])"),
@@ -206,7 +225,7 @@ def analyze(events: list[Ev], end_activities: list[str], focus_activity: str | N
         cyc = [p["cycle_h"] for p in per_case if p["variant"] == vid]
         variants.append({
             "id": vid, "activities": list(trace),
-            "cases": q("observed", int(k), "cases", "pm4py.get_variants"),
+            "cases": q("observed", int(k), "cases", f"{miner} variant count"),
             "share": q("calculated", k / n if n else 0.0, "ratio", "cases / completed cases"),
             "extra_case_hours": q("calculated", extra_by_variant[vid], "case-hours", f"sum(last-first completion of '{focus}')"),
             "median_cycle_h": q("calculated", statistics.median(cyc) if cyc else 0.0, "hours", "median(case end - case start)"),
@@ -214,6 +233,7 @@ def analyze(events: list[Ev], end_activities: list[str], focus_activity: str | N
         })
 
     return {
+        "miner": miner,
         "end_activities": end_activities,
         "end_activities_assumed": assumed_end,
         "focus_activity": focus,
@@ -320,7 +340,7 @@ def conformance(events: list[Ev], spec: dict) -> dict:
                            "time:timestamp": pd.date_range("2000-01-01", periods=len(trace), freq="h", tz="UTC")})
         with contextlib.redirect_stderr(io.StringIO()):
             al = pm4py.conformance_diagnostics_alignments(df, net, im, fm)[0]
-        moves = [(a, b) for a, b in al["alignment"] if not (a == ">>" and b is None) and not (b is None)]
+        moves = [(a, b) for a, b in al["alignment"] if not (a == ">>" and b is None) and b is not None]
         log_only = [a for a, b in moves if b == ">>"]
         model_only = [b for a, b in moves if a == ">>"]
         devs = []

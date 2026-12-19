@@ -220,3 +220,41 @@ def test_followup_projection_error(fixture):
     assert c["projected_extra_h_per_affected_case"]["value"] == pytest.approx(24.0)
     assert c["observed_extra_h_per_affected_case"]["value"] == pytest.approx(30.0)
     assert c["abs_pct_error"]["value"] == pytest.approx(0.2)
+
+
+def test_builtin_miner_matches_pm4py(fixture, monkeypatch):
+    """docs/licensing.md: the graph and variants do not depend on the AGPL library."""
+    monkeypatch.setenv("FLOWMIND_MINER", "builtin")
+    b = engine.analyze(fixture[1].events, ["Close"])
+    a = fixture[2]
+    assert b["miner"] == "builtin" and a["miner"] == "pm4py"
+    for key in ("variants", "edges", "rework", "per_case", "cases"):
+        def strip(o):
+            return __import__("json").dumps(o, sort_keys=True, default=str).replace("builtin", "X").replace("pm4py", "X")
+        assert strip(a[key]) == strip(b[key])
+
+
+def test_tied_cases_quarantined_and_counts_stable_across_reloads():
+    """docs/competition.md protocol step 2: 5 cases get one timestamp for Approve and Fulfill."""
+    import random
+    rows = list(csv.DictReader(io.StringIO(demo.generate_orders_csv(seed=SEED))))
+    multi = {r["order_id"] for r in rows if r["step"] == "Verify"}
+    counts = defaultdict(int)
+    for r in rows:
+        if r["step"] == "Approve":
+            counts[r["order_id"]] += 1
+    targets = [o for o in sorted(multi) if counts[o] == 1][:5]
+    stamp = {r["order_id"]: r["event_time"] for r in rows if r["step"] == "Approve" and r["order_id"] in targets}
+    for r in rows:
+        if r["step"] == "Fulfill" and r["order_id"] in targets:
+            r["event_time"] = stamp[r["order_id"]]
+    seen = set()
+    for s in (1, 2, 3):
+        shuffled = rows[:]
+        random.Random(s).shuffle(shuffled)
+        p = ingest.process_rows(shuffled, demo.DEMO_MAPPING, [], "k")
+        a = engine.analyze(p.events, ["Close"])
+        assert a["cases"]["quarantined"]["value"] == 5 and a["cases"]["completed"]["value"] == 95
+        assert p.stats["issue_reasons"]["ambiguous_tie"] == 10
+        seen.add((tuple(sorted((tuple(v["activities"]), v["cases"]["value"]) for v in a["variants"])), p.content_hash))
+    assert len(seen) == 1  # identical variants and content hash whatever the row order
