@@ -1,3 +1,8 @@
+# command: /home/claude/venv/bin/python -m flowmind.cli demo
+# cwd: backend
+# started: 2026-12-19T17:24:53Z
+# commit: 0102df6 (working tree: 43 uncommitted files)
+# python: Python 3.13.18 | node: v22.23.5 | os: Linux 6.18.44-fc-v3140
 completed cases        100  (observed)
 incomplete/quarantined 0/0  (observed, outside completed-cycle metrics)
 rework activity        Approve
@@ -8,4 +13,4 @@ modelled reduction     480.0 case-hours  (ESTIMATED; 95% case-bootstrap 312-672)
 verify: PASS  variant case counts sum to completed cases
 verify: PASS  variant counts match independent recount
 verify: PASS  graph edges match independent trace recount
-wrote ../docs/verification/demo_result.json
+# exit code: 0

@@ -1,0 +1,19 @@
+# command: npm run build
+# cwd: frontend
+# started: 2026-12-19T17:23:50Z
+# commit: 0102df6 (working tree: 7 uncommitted files)
+# python: Python 3.13.18 | node: v22.23.5 | os: Linux 6.18.44-fc-v3140
+
+> flowmind-web@0.2.0 build
+> tsc --noEmit && vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 36 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.91 kB │ gzip:  0.56 kB
+dist/assets/index-DBJhvDlY.css   19.86 kB │ gzip:  4.91 kB
+dist/assets/index-ecT4P4N0.js   236.98 kB │ gzip: 74.56 kB
+✓ built in 1.19s
+# exit code: 0

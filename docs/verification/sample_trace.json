@@ -1,0 +1,248 @@
+{
+ "note": "Trace of one real offline run on the synthetic fixture. No model was called.",
+ "run_id": "701e8d17af69494ebce4c582ff2d411c",
+ "trace": [
+  {
+   "role": "Event Mapping Agent",
+   "run_id": "701e8d17af69494ebce4c582ff2d411c",
+   "tools_permitted": [
+    "ingest.stats"
+   ],
+   "stop_condition": "no accepted events, or no completed case",
+   "duration_ms": 1.14522300009412,
+   "decision": "accept the dataset version as mapped; report rejected, duplicate and quarantined rows",
+   "tool": "ingest.stats",
+   "params": {
+    "version": 1
+   },
+   "result": "540 events, 0 rejected, 0 duplicate, 0 cases quarantined",
+   "evidence": [
+    {
+     "kind": "dataset_version",
+     "id": "5b698dc9cd074bd396a8bc07deb14781"
+    }
+   ],
+   "cost_usd": 0.0
+  },
+  {
+   "role": "Process Discovery Agent",
+   "run_id": "701e8d17af69494ebce4c582ff2d411c",
+   "tools_permitted": [
+    "engine.analyze"
+   ],
+   "stop_condition": "none",
+   "duration_ms": 8.707727999990311,
+   "decision": "discover variants and the directly-follows graph over completed cases only",
+   "tool": "engine.analyze",
+   "params": {
+    "end_activities": [
+     "Close"
+    ],
+    "focus_activity": "Approve"
+   },
+   "result": "100 completed cases, 2 variants, 5 edges",
+   "evidence": [
+    {
+     "kind": "variant",
+     "id": "V-2f393586"
+    },
+    {
+     "kind": "variant",
+     "id": "V-95f0eeb0"
+    }
+   ],
+   "cost_usd": 0.0
+  },
+  {
+   "role": "Bottleneck Investigation Agent",
+   "run_id": "701e8d17af69494ebce4c582ff2d411c",
+   "tools_permitted": [
+    "engine.cohort_check"
+   ],
+   "stop_condition": "none",
+   "duration_ms": 0.43099200001961435,
+   "decision": "rank transitions by total elapsed wait; compare affected and unaffected cohorts",
+   "tool": "engine.cohort_check",
+   "params": {
+    "edges": 5
+   },
+   "result": "1 loop edges; 2 cohort imbalances flagged",
+   "evidence": [
+    {
+     "kind": "edge",
+     "id": "Approve\u001fVerify"
+    },
+    {
+     "kind": "edge",
+     "id": "Approve\u001fFulfill"
+    },
+    {
+     "kind": "edge",
+     "id": "Verify\u001fApprove"
+    }
+   ],
+   "cost_usd": 0.0
+  },
+  {
+   "role": "Conformance Review Agent",
+   "run_id": "701e8d17af69494ebce4c582ff2d411c",
+   "tools_permitted": [
+    "engine.conformance"
+   ],
+   "stop_condition": "skipped when no reviewed model exists",
+   "duration_ms": 46.092007999959606,
+   "decision": "align each variant with the reviewed model; report log facts, not compliance verdicts",
+   "tool": "engine.conformance",
+   "params": {
+    "model_version": 1
+   },
+   "result": "80 of 100 cases conform; 2 deviation types",
+   "evidence": [
+    {
+     "kind": "variant",
+     "id": "V-95f0eeb0"
+    }
+   ],
+   "cost_usd": 0.0
+  },
+  {
+   "role": "Process Optimisation Agent",
+   "run_id": "701e8d17af69494ebce4c582ff2d411c",
+   "tools_permitted": [
+    "proposal rules",
+    "llm.complete (optional, at most once)"
+   ],
+   "stop_condition": "no rework loop found",
+   "duration_ms": 0.08629100011603441,
+   "decision": "propose only policies on the approved list that keep mandatory steps",
+   "tool": "proposal rules",
+   "params": {
+    "approved_policies": [
+     "reduce_rework_wait",
+     "cap_rework_wait"
+    ]
+   },
+   "result": "2 proposals",
+   "evidence": [
+    {
+     "kind": "rework",
+     "id": "Approve"
+    },
+    {
+     "kind": "variant",
+     "id": "V-95f0eeb0"
+    },
+    {
+     "kind": "rework",
+     "id": "Approve"
+    },
+    {
+     "kind": "variant",
+     "id": "V-95f0eeb0"
+    }
+   ],
+   "cost_usd": 0.0
+  },
+  {
+   "role": "Simulation Agent",
+   "run_id": "701e8d17af69494ebce4c582ff2d411c",
+   "tools_permitted": [
+    "sim.simulate_policy",
+    "sim.compare_followup"
+   ],
+   "stop_condition": "policy not on the approved list",
+   "duration_ms": 26.465213999927073,
+   "decision": "apply the requested policy to affected cases only; keep every event",
+   "tool": "sim.simulate_policy",
+   "params": {
+    "policy": {
+     "kind": "reduce_rework_wait",
+     "fraction": 0.5
+    },
+    "seed": 1
+   },
+   "result": "modelled reduction 480.0 case-hours (estimate)",
+   "evidence": [
+    {
+     "kind": "rework",
+     "id": "Approve"
+    }
+   ],
+   "cost_usd": 0.0
+  },
+  {
+   "role": "Independent Validation Agent",
+   "run_id": "701e8d17af69494ebce4c582ff2d411c",
+   "tools_permitted": [
+    "engine.recount_independent"
+   ],
+   "stop_condition": "none; failures are reported, not hidden",
+   "duration_ms": 7.730042000275716,
+   "decision": "recount with a second implementation; audit labels; report failures",
+   "tool": "engine.recount_independent",
+   "params": {},
+   "result": "11 of 11 checks passed",
+   "evidence": [],
+   "cost_usd": 0.0
+  }
+ ],
+ "validation": {
+  "checks": [
+   {
+    "check": "variant case counts sum to completed cases",
+    "passed": true
+   },
+   {
+    "check": "variant counts match independent recount",
+    "passed": true
+   },
+   {
+    "check": "graph edges match independent trace recount",
+    "passed": true
+   },
+   {
+    "check": "incomplete and quarantined cases are outside completed-cycle metrics",
+    "passed": true
+   },
+   {
+    "check": "simulation left the observed figure unchanged",
+    "passed": true
+   },
+   {
+    "check": "simulation removed no events",
+    "passed": true
+   },
+   {
+    "check": "mandatory steps kept in simulation",
+    "passed": true
+   },
+   {
+    "check": "every simulated figure is labelled estimated",
+    "passed": true
+   },
+   {
+    "check": "conforming + deviating cases equal completed cases",
+    "passed": true
+   },
+   {
+    "check": "alignment costs agree with r4pm",
+    "passed": true
+   },
+   {
+    "check": "every labelled figure is observed, calculated or estimated",
+    "passed": true
+   }
+  ],
+  "label_counts": {
+   "calculated": 36,
+   "observed": 31,
+   "estimated": 7
+  },
+  "separation": {
+   "observed_and_calculated": "counts and arithmetic on logged events",
+   "estimated": "simulation output only",
+   "model_suggestion": "proposals and any model text",
+   "human_decision": "review history entries"
+  }
+ }
+}

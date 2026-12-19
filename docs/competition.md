@@ -42,16 +42,16 @@ None.
 Import and mapping, process maps, variant drill-down, rework metrics, conformance against a reference model, what-if simulation of a loop and natural-language assistants are all documented by one or both vendors. Microsoft's scenario settings can directly express "halve the waiting time on the loop edge". **FLOWMIND does not claim novelty for any of these.**
 
 ## 4. Proposed differentiators (hypotheses, not results)
-| # | Workflow difference | Vendor documentation found covering it | FLOWMIND state today |
+| # | Workflow difference | Vendor documentation found covering it | FLOWMIND state (tested on FLOWMIND only) |
 |---|---|---|---|
-| D1 | Every number labelled observed / calculated / estimated / human decision | Microsoft separates scenario changes from process data; per-number labels not found in reviewed pages | Implemented in engine and simulation output; `test_simulation_half` |
-| D2 | Stored projection-versus-later-observation record with error | Microsoft compares observed periods; a link to a prior projection not found in reviewed pages | Calculation implemented (`sim.compare_followup`, tested); not persisted, no UI |
-| D3 | Approval bound to input hash, action, reviewer, expiry; invalidated on data change | Not found in reviewed pages | Content hash exists and is row-order independent; approvals not built |
-| D4 | Fully offline, no account | Both vendors document cloud or licence prerequisites | Core runs offline; depends on the PM4Py licence decision (docs/licensing.md) |
-| D5 | Quarantine ambiguous timestamp ties | Celonis documents the problem and a sorting-column remedy; quarantine not found in reviewed pages | Implemented; `test_tied_cases_quarantined_and_counts_stable_across_reloads` |
-| D6 | Never present elapsed case-hours as labour cost | Microsoft simulation computes resource cost from duration and cost per hour; treatment of waiting time not documented | Simulation output lists what is not claimed; no cost field exists |
+| D1 | Every number labelled observed / calculated / estimated / human decision | Microsoft separates scenario changes from process data; per-number labels not found in reviewed pages | Built; the validator audits labels on every run (`test_surface_import_to_report`) |
+| D2 | Stored projection-versus-later-observation record with error | Microsoft compares observed periods; a link to a prior projection not found in reviewed pages | Built and persisted (`test_projection_versus_observation_record`) |
+| D3 | Approval bound to input hash, action, reviewer, expiry; invalidated on data change | Not found in reviewed pages | Built (`test_approval_bound_to_input_and_invalidated_by_data_change`) |
+| D4 | Fully offline, no account, no copyleft dependency | Both vendors document cloud or licence prerequisites | Built; clean install with no credentials passes; PM4Py removed |
+| D5 | Quarantine ambiguous timestamp ties | Celonis documents the problem and a sorting-column remedy; quarantine not found in reviewed pages | Built (`test_tied_cases_quarantined_and_counts_stable_across_reloads`) |
+| D6 | Never present elapsed case-hours as labour cost | Microsoft simulation computes resource cost from duration and cost per hour; treatment of waiting time not documented | Built: no cost field exists; the brief states what is not claimed |
 
-A difference counts only if a buyer can reproduce it. If a competitor matches a step, it becomes overlap and the claim is removed.
+A difference counts only if a buyer can reproduce it on both tools. If a competitor matches a step, it becomes overlap and the claim is removed. **None of D1–D6 has been compared against a competitor.**
 
 ## 5. Reproducible comparison test
 Files: `python -m flowmind.cli generate orders.csv` (seed 20261219): 100 completed orders, Receive order → Verify → Approve → Fulfill → Close; 20 repeat Verify → Approve once, second approval 48 h after the first.
@@ -65,6 +65,6 @@ Files: `python -m flowmind.cli generate orders.csv` (seed 20261219): 100 complet
 8. Approve the scenario, append one event, refresh. Record whether the approval is invalidated.
 
 ## 6. Benchmark results
-None for competitors. On FLOWMIND alone, steps 2, 3, 5 (values and labels) and 7 (calculation) are covered by automated tests on synthetic data; steps 1, 4, 6 and 8 need the API and UI, which do not exist yet.
+None for competitors. On FLOWMIND alone, all eight protocol steps are covered by automated tests on synthetic data (see `docs/REQUIREMENTS_MATRIX.md`). The synthetic benchmark against a frequency-only baseline is in `docs/benchmark-report.md`; it is not a competitor comparison.
 
 No superiority, demand, ROI, usage or testimonial claim is made.

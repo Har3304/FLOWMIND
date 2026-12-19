@@ -1,0 +1,126 @@
+# command: /home/claude/venv/bin/python -m pytest -v -rA --tb=short -p no:cacheprovider
+# cwd: backend
+# started: 2026-12-19T17:23:55Z
+# commit: 0102df6 (working tree: 8 uncommitted files)
+# python: Python 3.13.18 | node: v22.23.5 | os: Linux 6.18.44-fc-v3140
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/venv/bin/python
+rootdir: /home/claude/flowmind/backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 51 items
+
+tests/test_acceptance.py::test_fixture_by_construction PASSED            [  1%]
+tests/test_acceptance.py::test_counts PASSED                             [  3%]
+tests/test_acceptance.py::test_edges_match_traces PASSED                 [  5%]
+tests/test_acceptance.py::test_simulation_half PASSED                    [  7%]
+tests/test_acceptance.py::test_changed_assumption_changes_outcome PASSED [  9%]
+tests/test_acceptance.py::test_changed_input_regression PASSED           [ 11%]
+tests/test_acceptance.py::test_mandatory_approval_cannot_be_removed PASSED [ 13%]
+tests/test_acceptance.py::test_boundaries PASSED                         [ 15%]
+tests/test_acceptance.py::test_incomplete_visible_but_excluded PASSED    [ 17%]
+tests/test_acceptance.py::test_quality_duplicates_ties_malformed_adversarial PASSED [ 19%]
+tests/test_acceptance.py::test_timezone_normalised PASSED                [ 21%]
+tests/test_acceptance.py::test_no_raw_identifiers_in_results PASSED      [ 23%]
+tests/test_acceptance.py::test_conformance PASSED                        [ 25%]
+tests/test_acceptance.py::test_conformance_omitted_and_out_of_order PASSED [ 27%]
+tests/test_acceptance.py::test_xes_and_entity_attack PASSED              [ 29%]
+tests/test_acceptance.py::test_sql_read_only PASSED                      [ 31%]
+tests/test_acceptance.py::test_followup_projection_error PASSED          [ 33%]
+tests/test_acceptance.py::test_alignment_against_hand_prepared_expectations PASSED [ 35%]
+tests/test_acceptance.py::test_no_pm4py_dependency PASSED                [ 37%]
+tests/test_acceptance.py::test_tied_cases_quarantined_and_counts_stable_across_reloads PASSED [ 39%]
+tests/test_acceptance.py::test_queue_sim_paired_seeded_and_bounded PASSED [ 41%]
+tests/test_api.py::test_surface_import_to_report PASSED                  [ 43%]
+tests/test_api.py::test_guessing_ids_and_tenant_isolation PASSED         [ 45%]
+tests/test_api.py::test_roles_and_presenter_redaction PASSED             [ 47%]
+tests/test_api.py::test_fresh_workspace_is_empty_and_never_seeded PASSED [ 49%]
+tests/test_api.py::test_real_input_path_and_changed_input PASSED         [ 50%]
+tests/test_api.py::test_upload_limits_and_malicious_files PASSED         [ 52%]
+tests/test_api.py::test_sql_source_read_only PASSED                      [ 54%]
+tests/test_api.py::test_step_mode_cancel_resume_and_event_dedup PASSED   [ 56%]
+tests/test_api.py::test_approval_bound_to_input_and_invalidated_by_data_change PASSED [ 58%]
+tests/test_api.py::test_approval_expiry_and_separation_of_duties PASSED  [ 60%]
+tests/test_api.py::test_modes PASSED                                     [ 62%]
+tests/test_api.py::test_projection_versus_observation_record PASSED      [ 64%]
+tests/test_api.py::test_theme_prefs_validation PASSED                    [ 66%]
+tests/test_api.py::test_reset_and_missing_frontend PASSED                [ 68%]
+tests/test_api.py::test_missing_r4pm_is_reported_not_hidden PASSED       [ 70%]
+tests/test_api.py::test_provider_success_usage_and_unknown_price PASSED  [ 72%]
+tests/test_api.py::test_provider_failure_retries_cooldown_and_ceilings PASSED [ 74%]
+tests/test_api.py::test_assisted_run_uses_one_model_call_and_rejects_unsupported_numbers PASSED [ 76%]
+tests/test_api.py::test_replay_mode_is_labelled PASSED                   [ 78%]
+tests/test_api.py::test_correction_creates_revertible_version_and_originals_stay_untouched PASSED [ 80%]
+tests/test_api.py::test_log_redaction PASSED                             [ 82%]
+tests/test_browser.py::test_first_viewport_labels_match_api PASSED       [ 84%]
+tests/test_browser.py::test_editable_assumption_runs_live_and_changes_result PASSED [ 86%]
+tests/test_browser.py::test_map_selection_trace_and_graph_data_agreement PASSED [ 88%]
+tests/test_browser.py::test_six_presets_light_dark_contrast_and_state_preserved PASSED [ 90%]
+tests/test_browser.py::test_responsive_no_overflow_and_touch_targets[390-844] PASSED [ 92%]
+tests/test_browser.py::test_responsive_no_overflow_and_touch_targets[768-1024] PASSED [ 94%]
+tests/test_browser.py::test_responsive_no_overflow_and_touch_targets[1440-900] PASSED [ 96%]
+tests/test_browser.py::test_keyboard_focus_presenter_ask_and_states PASSED [ 98%]
+tests/test_browser.py::test_reduced_motion_and_theme_import_validation PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/test_api.py::test_surface_import_to_report
+  /home/claude/venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_acceptance.py::test_fixture_by_construction
+PASSED tests/test_acceptance.py::test_counts
+PASSED tests/test_acceptance.py::test_edges_match_traces
+PASSED tests/test_acceptance.py::test_simulation_half
+PASSED tests/test_acceptance.py::test_changed_assumption_changes_outcome
+PASSED tests/test_acceptance.py::test_changed_input_regression
+PASSED tests/test_acceptance.py::test_mandatory_approval_cannot_be_removed
+PASSED tests/test_acceptance.py::test_boundaries
+PASSED tests/test_acceptance.py::test_incomplete_visible_but_excluded
+PASSED tests/test_acceptance.py::test_quality_duplicates_ties_malformed_adversarial
+PASSED tests/test_acceptance.py::test_timezone_normalised
+PASSED tests/test_acceptance.py::test_no_raw_identifiers_in_results
+PASSED tests/test_acceptance.py::test_conformance
+PASSED tests/test_acceptance.py::test_conformance_omitted_and_out_of_order
+PASSED tests/test_acceptance.py::test_xes_and_entity_attack
+PASSED tests/test_acceptance.py::test_sql_read_only
+PASSED tests/test_acceptance.py::test_followup_projection_error
+PASSED tests/test_acceptance.py::test_alignment_against_hand_prepared_expectations
+PASSED tests/test_acceptance.py::test_no_pm4py_dependency
+PASSED tests/test_acceptance.py::test_tied_cases_quarantined_and_counts_stable_across_reloads
+PASSED tests/test_acceptance.py::test_queue_sim_paired_seeded_and_bounded
+PASSED tests/test_api.py::test_surface_import_to_report
+PASSED tests/test_api.py::test_guessing_ids_and_tenant_isolation
+PASSED tests/test_api.py::test_roles_and_presenter_redaction
+PASSED tests/test_api.py::test_fresh_workspace_is_empty_and_never_seeded
+PASSED tests/test_api.py::test_real_input_path_and_changed_input
+PASSED tests/test_api.py::test_upload_limits_and_malicious_files
+PASSED tests/test_api.py::test_sql_source_read_only
+PASSED tests/test_api.py::test_step_mode_cancel_resume_and_event_dedup
+PASSED tests/test_api.py::test_approval_bound_to_input_and_invalidated_by_data_change
+PASSED tests/test_api.py::test_approval_expiry_and_separation_of_duties
+PASSED tests/test_api.py::test_modes
+PASSED tests/test_api.py::test_projection_versus_observation_record
+PASSED tests/test_api.py::test_theme_prefs_validation
+PASSED tests/test_api.py::test_reset_and_missing_frontend
+PASSED tests/test_api.py::test_missing_r4pm_is_reported_not_hidden
+PASSED tests/test_api.py::test_provider_success_usage_and_unknown_price
+PASSED tests/test_api.py::test_provider_failure_retries_cooldown_and_ceilings
+PASSED tests/test_api.py::test_assisted_run_uses_one_model_call_and_rejects_unsupported_numbers
+PASSED tests/test_api.py::test_replay_mode_is_labelled
+PASSED tests/test_api.py::test_correction_creates_revertible_version_and_originals_stay_untouched
+PASSED tests/test_api.py::test_log_redaction
+PASSED tests/test_browser.py::test_first_viewport_labels_match_api
+PASSED tests/test_browser.py::test_editable_assumption_runs_live_and_changes_result
+PASSED tests/test_browser.py::test_map_selection_trace_and_graph_data_agreement
+PASSED tests/test_browser.py::test_six_presets_light_dark_contrast_and_state_preserved
+PASSED tests/test_browser.py::test_responsive_no_overflow_and_touch_targets[390-844]
+PASSED tests/test_browser.py::test_responsive_no_overflow_and_touch_targets[768-1024]
+PASSED tests/test_browser.py::test_responsive_no_overflow_and_touch_targets[1440-900]
+PASSED tests/test_browser.py::test_keyboard_focus_presenter_ask_and_states
+PASSED tests/test_browser.py::test_reduced_motion_and_theme_import_validation
+======================== 51 passed, 1 warning in 44.90s ========================
+# exit code: 0

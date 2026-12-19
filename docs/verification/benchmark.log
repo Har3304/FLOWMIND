@@ -1,0 +1,8 @@
+# command: /home/claude/venv/bin/python scripts/benchmark.py
+# cwd: .
+# started: 2026-12-19T17:24:53Z
+# commit: 0102df6 (working tree: 44 uncommitted files)
+# python: Python 3.13.18 | node: v22.23.5 | os: Linux 6.18.44-fc-v3140
+flowmind {'variant_count_accuracy': '30/30', 'rework_recall': '650/650', 'rework_precision': '650/650', 'case_coverage': '3769/3769', 'holdout_abs_pct_error': 'mean 0.242 median 0.219 max 0.642'}
+frequency_only {'variant_count_accuracy': '0/30', 'rework_recall': '650/650', 'rework_precision': '650/684', 'case_coverage': '3600/3769', 'holdout_abs_pct_error': 'mean 1.196 median 1.095 max 2.283'}
+# exit code: 0

@@ -1,32 +1,24 @@
-# FLOWMIND status — interim checkpoint, 19 December 2026
+# FLOWMIND status — 19 December 2026, commit 0102df6 (+ documentation commit)
 
-**Verdict: incomplete.** A tested offline domain core exists. There is no API server, database wiring, web UI, theme studio or agent layer yet.
+**Readiness: demo-ready for an offline, synthetic-data demonstration on Linux. Not a pilot candidate.** Details and evidence: `COMPLETION_REPORT.md`.
 
-## Works and was run (Linux, Python 3.13, no credentials, no network)
-- `backend/flowmind/ingest.py` — CSV, XES and read-only SQLite parsing; mapping; time-zone normalisation; duplicate, rejected-row and ambiguous-tie handling; reversible corrections.
-- `backend/flowmind/engine.py` — PM4Py directly-follows graph, variants, inductive-miner tree, alignment conformance; rework, waits, cohort mix; independent recount.
-- `backend/flowmind/sim.py` — approved policy simulation (estimates only), bootstrap interval, projection versus follow-up period.
-- `backend/flowmind/cli.py` — `python -m flowmind.cli demo` runs the 100-order fixture through the same code as real files.
-- `backend/tests/test_acceptance.py` — 19 tests, 19 passed (`docs/verification/pytest.txt`). Fixture output: `docs/verification/demo_cli.txt`.
+## Done
+Ingestion (CSV, XES, read-only SQLite), in-house discovery and alignment conformance (PM4Py removed), policy and queue simulation, projection records, approvals bound to input, three modes, seven-role runs with checkpoints and event stream, provider adapter, FastAPI with tenant and role checks, React app with seven sections, Ask panel, presenter view, six-preset appearance studio, exports, benchmark, licence audit and bill of materials.
 
-## Research folded in (19 Dec 2026)
-- `docs/competition.md` (vendor evidence, overlap, six hypotheses, comparison protocol), `docs/licensing.md`, `docs/limitations.md`, `docs/providers.md`.
-- Code: PM4Py-free miner path (`FLOWMIND_MINER=builtin`), tie-stability test; this exposed and fixed a row-order-dependent content hash.
-- Not acted on: licence choice (owner's decision), r4pm evaluation, provider adapter, persistence of the projection record.
-
-## Written but not exercised
-- `models.py`, `db.py`, `config.py`, `security.py` (relational model and helpers): imported by nothing yet, no migrations, no tests.
-
-## Not started
-FastAPI endpoints, permissions and tenant isolation, runs/streaming/checkpoints, approvals, modes, model-provider adapters, Ask panel, exports, React UI, appearance studio, browser tests, benchmark versus frequency-only baseline, Docker/CI, requirements matrix, completion report. Windows untested.
-
-## Known limits
-- PM4Py is AGPL-3.0; see docs/licensing.md. Conformance still requires it.
-- PostgreSQL path is untested. Queue simulation is not written.
-- Default loop activity is the repeated step latest in the flow; pass `focus_activity` to choose another.
+## Open risks (highest first)
+1. Authentication is prototype-grade (bearer tokens, no expiry, no rate limit on the public demo endpoint).
+2. Never run: Windows, Docker image, CI workflow, PostgreSQL, any live model call.
+3. Conformance model class is narrow; process-model discovery is missing.
+4. Self-audited; no independent verification. Requirements register was written after the build.
+5. FLOWMIND's own licence is undecided.
 
 ## Resume
 ```
-cd backend && python -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]" && pytest -q && python -m flowmind.cli demo
+python3 -m venv .venv && .venv/bin/pip install -e "backend[dev]" "r4pm>=0.7"
+(cd frontend && npm ci && npm run test && npm run build)
+(cd backend && ../.venv/bin/python -m pytest -q)        # expect 51 passed (browser tests need Chrome)
+(cd backend && ../.venv/bin/uvicorn flowmind.api:app --port 8000)
 ```
-Next step: FastAPI app over `models.py` (workspaces, token auth, import preview, datasets, runs) with a permission test proving a guessed run ID returns 404.
+Reset the demo: Settings → Reset demo, or `POST /api/ws/{id}/demo/reset`. Benchmark: `python scripts/benchmark.py`.
+
+**Continuation prompt:** "In the FLOWMIND repository, run `docker compose up --build` and `scripts/setup.ps1` on Windows 11; record results in docs/verification/, fix what fails, and update R-082 and R-101 in docs/REQUIREMENTS_MATRIX.md. Then run one bounded live Hugging Face call with a supplied key and update R-084."

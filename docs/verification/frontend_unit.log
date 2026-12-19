@@ -1,0 +1,16 @@
+# command: npx vitest run
+# cwd: frontend
+# started: 2026-12-19T17:23:49Z
+# commit: 0102df6 (working tree: 6 uncommitted files)
+# python: Python 3.13.18 | node: v22.23.5 | os: Linux 6.18.44-fc-v3140
+
+ RUN  v2.1.9 /home/claude/flowmind/frontend
+
+ ✓ src/theme.test.ts (98 tests) 158ms
+
+ Test Files  1 passed (1)
+      Tests  98 passed (98)
+   Start at  22:53:49
+   Duration  506ms (transform 80ms, setup 0ms, collect 93ms, tests 158ms, environment 2ms, prepare 68ms)
+
+# exit code: 0
