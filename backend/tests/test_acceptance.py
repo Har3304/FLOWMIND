@@ -65,6 +65,7 @@ def test_edges_match_traces(fixture):
     assert {e["id"]: e["count"]["value"] for e in a["edges"]} == r["edges"]
     by = {(e["source"], e["target"]): e["count"]["value"] for e in a["edges"]}
     assert by[("Verify", "Approve")] == 120 and by[("Approve", "Verify")] == 20 and by[("Approve", "Fulfill")] == 100
+    assert [e["id"].replace("\x1f", ">") for e in a["edges"] if e["is_loop"]] == ["Approve>Verify"]  # only the return edge is a loop
 
 
 def test_simulation_half(fixture):
@@ -270,3 +271,15 @@ def test_tied_cases_quarantined_and_counts_stable_across_reloads():
         assert p.stats["issue_reasons"]["ambiguous_tie"] == 10
         seen.add((tuple(sorted((tuple(v["activities"]), v["cases"]["value"]) for v in a["variants"])), p.content_hash))
     assert len(seen) == 1  # identical variants and content hash whatever the row order
+
+
+def test_queue_sim_paired_seeded_and_bounded():
+    arr = [i * 3.0 for i in range(100)]
+    kw = dict(arrivals_h=arr, service_h=[3.0, 4.0], rework_prob=0.2, return_delay_h=[44.0], servers=2)
+    a = sim.queue_sim(delay_factor=0.5, seed=4, **kw)
+    assert a == sim.queue_sim(delay_factor=0.5, seed=4, **kw)  # same seed, same answer
+    assert a["paired"] and a["reduction_case_hours"]["kind"] == "estimated"
+    lo, hi = a["reduction_interval_95"]["value"]
+    assert 0 < lo <= a["reduction_case_hours"]["value"] <= hi
+    assert sim.queue_sim(delay_factor=1.0, seed=4, **kw)["reduction_case_hours"]["value"] == 0.0  # no change, no reduction
+    assert sim.queue_sim([], [1.0], 0.2, [1.0], 2, 0.5)["skipped"]

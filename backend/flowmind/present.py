@@ -12,7 +12,7 @@ _DROP = {"attrs", "start", "last_seen", "row_no", "resource", "event_id", "ts", 
 
 def presenter(result: dict) -> dict:
     """Case aliases become ordinal labels; timestamps, resources, row numbers and source details are removed."""
-    names: dict[str, str] = {}
+    names: dict[str, str] = alias_map(result)
 
     def alias(v: str) -> str:
         if v not in names:
@@ -39,6 +39,13 @@ def presenter(result: dict) -> dict:
     r = walk(result)
     r["presenter_view"] = True
     return r
+
+
+def alias_map(result: dict) -> dict[str, str]:
+    """Stable ordinal labels: completed cases in result order first, so a label can be resolved again."""
+    steps = result.get("steps_done") or {}
+    a = result.get("analysis") or steps.get("process_discovery") or {}
+    return {p["case"]: f"Case {i + 1}" for i, p in enumerate(a.get("per_case", []))}
 
 
 def edges_csv(result: dict) -> str:

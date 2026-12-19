@@ -31,7 +31,7 @@ def test_surface_import_to_report(client, demo_ws):
     assert s["modeled_reduction_case_hours"] == {"kind": "estimated", "value": pytest.approx(480.0), "unit": "case-hours", "source": "observed - modeled"}
     assert s["observed_extra_case_hours"]["value"] == pytest.approx(960.0) and s["mandatory_steps_kept"]["Approve"] is True
     assert sum(s["histogram"]["a"]) == 100 and sum(s["histogram"]["b"]) == 100
-    assert res["conformance"]["conforming_cases"]["value"] == 80 and res["conformance"]["cross_check"]["costs_agree"] is True
+    assert res["conformance"]["conforming_cases"]["value"] == 80 and res["conformance"]["cross_check"]["costs_agree"] is not False  # True with r4pm installed, None without
     assert all(c["passed"] for c in res["validation"]["checks"]) and len(res["validation"]["checks"]) >= 10
     assert len(res["trace"]) == 7 and all({"role", "decision", "tool", "params", "result", "evidence", "duration_ms", "cost_usd", "run_id"} <= set(t) for t in res["trace"])
     assert res["proposals"]["model_calls"] == 0 and res["proposals"]["interpretation"] is None  # offline: no model call
@@ -78,7 +78,8 @@ def test_roles_and_presenter_redaction(client, demo_ws):
     assert pres["presenter_view"] and alias not in blob and "attrs" not in blob and pres["analysis"]["per_case"][0]["case"] == "Case 1"
     assert pres["analysis"]["rework"]["extra_case_hours"]["value"] == pytest.approx(960.0)
     assert client.get(f"{d['base']}/datasets/{d['dataset_id']}/issues", headers=ph).status_code == 403
-    tr = client.get(f"{d['base']}/runs/{d['run_id']}/cases/{alias}", headers=ph).json()
+    assert client.get(f"{d['base']}/runs/{d['run_id']}/cases/{alias}", headers=ph).status_code == 404  # real alias refused
+    tr = client.get(f"{d['base']}/runs/{d['run_id']}/cases/Case 1", headers=ph).json()
     assert "ts" not in tr["events"][0] and "resource" not in tr["events"][0] and tr["events"][0]["offset_h"] == 0
     # any role can opt in to the same redaction for a presentation
     opt = client.get(f"{d['base']}/runs/{d['run_id']}", headers={**d["h"], "X-Flowmind-View": "presenter"}).json()["result"]
@@ -281,6 +282,9 @@ def test_reset_and_missing_frontend(client, demo_ws):
     assert len(client.get(d["base"] + "/datasets", headers=d["h"]).json()) == 1 and len(client.get(d["base"] + "/runs", headers=d["h"]).json()) == 1
     assert client.get(f"{d['base']}/runs/{d['run_id']}", headers=d["h"]).status_code == 404 and new["run_id"] != d["run_id"]
     assert "has not been built" in client.get("/").text  # missing dependency: no built UI
+    from flowmind.config import get_settings
+    files = list((get_settings().data_dir / "originals" / d["workspace_id"]).glob("*"))
+    assert len(files) == 1  # the follow-up original was deleted with the reset; only the reloaded sample remains
 
 
 def test_missing_r4pm_is_reported_not_hidden(client, demo_ws, monkeypatch):
@@ -385,3 +389,44 @@ def test_replay_mode_is_labelled(tmp_path):
         c.complete("s", "other")
     with pytest.raises(ProviderUnavailable, match="offline"):
         LLMClient(Settings(llm_provider="offline")).complete("s", "u")
+
+
+def test_correction_creates_revertible_version_and_originals_stay_untouched(client, demo_ws):
+    import hashlib
+    from pathlib import Path
+    base, _ = fresh(client, demo_ws)
+    h = demo_ws["h"]
+    rh = auth(client.post(base + "/members", json={"name": "rev", "role": "reviewer"}, headers=h).json()["token"])
+    head = "order_id,step,status,event_time,timezone,handled_by,region,priority\n"
+    body = "".join(f"{c},{st},complete,2026-09-01T{t},UTC,u,N,s\n" for c, st, t in [("A", "Verify", "08:00:00"), ("A", "Approve", "08:00:00"), ("A", "Close", "10:00:00"), ("B", "Verify", "08:00:00"), ("B", "Close", "09:00:00")])
+    s = upload(client, base, h, head + body).json()
+    m = {**s["suggested_mapping"]["value"], "end_activities": ["Close"]}
+    ds = client.post(base + "/datasets", json={"source_id": s["id"], "mapping": m}, headers=h).json()
+    assert ds["versions"][0]["stats"]["cases_quarantined"] == 1
+    from flowmind.db import session_scope
+    from flowmind.models import SourceFile
+    with session_scope() as db:
+        path = Path(db.get(SourceFile, s["id"]).stored_path)
+    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    assert path.read_text() == head + body  # original stored byte for byte
+    issues = client.get(f"{base}/datasets/{ds['id']}/issues", headers=h).json()
+    tied = [i for i in issues if i["reason"] == "ambiguous_tie"]
+    assert len(tied) == 2 and all(i["case"].startswith("C-") for i in tied)  # aliases only
+    corr = {"kind": "tie_order", "case_alias": tied[0]["case"], "event_ids": [i["event_id"] for i in tied]}
+    a = client.post(base + "/actions", json={"kind": "apply_correction", "payload": {"dataset_id": ds["id"], "correction": corr}}, headers=h).json()
+    assert a["diff"]["before"]["cases_quarantined"] == 1 and a["diff"]["after"]["cases_quarantined"] == 0  # preview of the diff, nothing applied
+    assert client.get(base + "/datasets", headers=h).json()[0]["versions"][0]["active"]
+    client.post(f"{base}/actions/{a['id']}/approve", headers=rh)
+    assert client.post(f"{base}/actions/{a['id']}/apply", headers=h).json()["status"] == "applied"
+    vs = client.get(base + "/datasets", headers=h).json()[0]["versions"]
+    assert [v["active"] for v in vs] == [False, True] and vs[1]["stats"]["cases_quarantined"] == 0 and vs[0]["valid_to"] and vs[1]["content_hash"] != vs[0]["content_hash"]
+    assert client.post(f"{base}/actions/{a['id']}/undo", headers=rh).json()["status"] == "undone"
+    vs = client.get(base + "/datasets", headers=h).json()[0]["versions"]
+    assert [v["active"] for v in vs] == [True, False]  # reprocessing reversed
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == sha
+
+
+def test_log_redaction():
+    from flowmind.security import redact
+    out = redact("failed with Bearer abcdefghijklmnop and hf_ABCDEFGH1234 and fm_abcdefgh-ijkl")
+    assert "abcdefghijklmnop" not in out and "hf_ABCDEFGH1234" not in out and "fm_abcdefgh" not in out and out.count("[redacted]") == 3

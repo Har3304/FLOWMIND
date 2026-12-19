@@ -1,0 +1,194 @@
+{
+ "first_viewport": "pass",
+ "live_run": "pass",
+ "graph_data_agreement": {
+  "edges_checked": 5,
+  "result": "pass"
+ },
+ "theme_matrix": {
+  "Neural Nexus / Light": {
+   "worst": 4.6,
+   "below": [],
+   "checked": 118,
+   "overlaps": [],
+   "hscroll": 0
+  },
+  "Neural Nexus / Dark": {
+   "worst": 5.32,
+   "below": [],
+   "checked": 118,
+   "overlaps": [],
+   "hscroll": 0
+  },
+  "Porcelain / Light": {
+   "worst": 4.66,
+   "below": [],
+   "checked": 118,
+   "overlaps": [],
+   "hscroll": 0
+  },
+  "Porcelain / Dark": {
+   "worst": 4.75,
+   "below": [],
+   "checked": 118,
+   "overlaps": [],
+   "hscroll": 0
+  },
+  "Blueprint / Light": {
+   "worst": 4.61,
+   "below": [],
+   "checked": 118,
+   "overlaps": [],
+   "hscroll": 0
+  },
+  "Blueprint / Dark": {
+   "worst": 4.52,
+   "below": [],
+   "checked": 118,
+   "overlaps": [],
+   "hscroll": 0
+  },
+  "Copper Atelier / Light": {
+   "worst": 4.56,
+   "below": [],
+   "checked": 118,
+   "overlaps": [],
+   "hscroll": 0
+  },
+  "Copper Atelier / Dark": {
+   "worst": 5.04,
+   "below": [],
+   "checked": 118,
+   "overlaps": [],
+   "hscroll": 0
+  },
+  "Orchid / Light": {
+   "worst": 4.62,
+   "below": [],
+   "checked": 118,
+   "overlaps": [],
+   "hscroll": 0
+  },
+  "Orchid / Dark": {
+   "worst": 4.79,
+   "below": [],
+   "checked": 118,
+   "overlaps": [],
+   "hscroll": 0
+  },
+  "Field Notes / Light": {
+   "worst": 4.56,
+   "below": [],
+   "checked": 118,
+   "overlaps": [],
+   "hscroll": 0
+  },
+  "Field Notes / Dark": {
+   "worst": 4.71,
+   "below": [],
+   "checked": 118,
+   "overlaps": [],
+   "hscroll": 0
+  }
+ },
+ "state_preserved_during_theme_switch": "pass",
+ "no_flash_on_reload": "pass",
+ "responsive_390": {
+  "decision": {
+   "overlaps": [],
+   "hscroll": 0,
+   "small_targets": []
+  },
+  "map": {
+   "overlaps": [],
+   "hscroll": 0,
+   "small_targets": []
+  },
+  "conformance": {
+   "overlaps": [],
+   "hscroll": 0,
+   "small_targets": []
+  },
+  "sources": {
+   "overlaps": [],
+   "hscroll": 0,
+   "small_targets": []
+  },
+  "evidence": {
+   "overlaps": [],
+   "hscroll": 0,
+   "small_targets": []
+  },
+  "settings": {
+   "overlaps": [],
+   "hscroll": 0,
+   "small_targets": []
+  }
+ },
+ "responsive_768": {
+  "decision": {
+   "overlaps": [],
+   "hscroll": 0,
+   "small_targets": []
+  },
+  "map": {
+   "overlaps": [],
+   "hscroll": 0,
+   "small_targets": []
+  },
+  "conformance": {
+   "overlaps": [],
+   "hscroll": 0,
+   "small_targets": []
+  },
+  "sources": {
+   "overlaps": [],
+   "hscroll": 0,
+   "small_targets": []
+  },
+  "evidence": {
+   "overlaps": [],
+   "hscroll": 0,
+   "small_targets": []
+  },
+  "settings": {
+   "overlaps": [],
+   "hscroll": 0,
+   "small_targets": []
+  }
+ },
+ "responsive_1440": {
+  "decision": {
+   "overlaps": [],
+   "hscroll": 0,
+   "small_targets": []
+  },
+  "map": {
+   "overlaps": [],
+   "hscroll": 0,
+   "small_targets": []
+  },
+  "conformance": {
+   "overlaps": [],
+   "hscroll": 0,
+   "small_targets": []
+  },
+  "sources": {
+   "overlaps": [],
+   "hscroll": 0,
+   "small_targets": []
+  },
+  "evidence": {
+   "overlaps": [],
+   "hscroll": 0,
+   "small_targets": []
+  },
+  "settings": {
+   "overlaps": [],
+   "hscroll": 0,
+   "small_targets": []
+  }
+ },
+ "keyboard_presenter_ask_states": "pass",
+ "reduced_motion_and_import_validation": "pass"
+}

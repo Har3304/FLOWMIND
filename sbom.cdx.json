@@ -1,0 +1,501 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.5",
+ "version": 1,
+ "metadata": {
+  "timestamp": "2026-12-19T17:22:30.795945+00:00",
+  "component": {
+   "type": "application",
+   "name": "flowmind",
+   "version": "0.2.0"
+  },
+  "tools": [
+   {
+    "name": "pip-licenses + npm ls (scripts in docs/licensing.md)"
+   }
+  ]
+ },
+ "components": [
+  {
+   "type": "library",
+   "name": "Mako",
+   "version": "1.4.3",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/mako@1.4.3"
+  },
+  {
+   "type": "library",
+   "name": "MarkupSafe",
+   "version": "3.0.4",
+   "licenses": [
+    {
+     "license": {
+      "name": "BSD-3-Clause"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/markupsafe@3.0.4"
+  },
+  {
+   "type": "library",
+   "name": "PyYAML",
+   "version": "6.0.5",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT; MIT License"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/pyyaml@6.0.5"
+  },
+  {
+   "type": "library",
+   "name": "SQLAlchemy",
+   "version": "2.1.10",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/sqlalchemy@2.1.10"
+  },
+  {
+   "type": "library",
+   "name": "alembic",
+   "version": "1.20.1",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/alembic@1.20.1"
+  },
+  {
+   "type": "library",
+   "name": "annotated-doc",
+   "version": "0.0.7",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/annotated-doc@0.0.7"
+  },
+  {
+   "type": "library",
+   "name": "annotated-types",
+   "version": "0.8.0",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/annotated-types@0.8.0"
+  },
+  {
+   "type": "library",
+   "name": "anyio",
+   "version": "4.16.0",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/anyio@4.16.0"
+  },
+  {
+   "type": "library",
+   "name": "certifi",
+   "version": "2026.11.20",
+   "licenses": [
+    {
+     "license": {
+      "name": "MPL-2.0; Mozilla Public License 2.0 (MPL 2.0)"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/certifi@2026.11.20"
+  },
+  {
+   "type": "library",
+   "name": "click",
+   "version": "8.5.1",
+   "licenses": [
+    {
+     "license": {
+      "name": "BSD-3-Clause"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/click@8.5.1"
+  },
+  {
+   "type": "library",
+   "name": "defusedxml",
+   "version": "0.7.1",
+   "licenses": [
+    {
+     "license": {
+      "name": "PSFL; Python Software Foundation License"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/defusedxml@0.7.1"
+  },
+  {
+   "type": "library",
+   "name": "fastapi",
+   "version": "0.168.3",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/fastapi@0.168.3"
+  },
+  {
+   "type": "library",
+   "name": "h11",
+   "version": "0.16.0",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT; MIT License"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/h11@0.16.0"
+  },
+  {
+   "type": "library",
+   "name": "httpcore",
+   "version": "1.0.9",
+   "licenses": [
+    {
+     "license": {
+      "name": "BSD-3-Clause"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/httpcore@1.0.9"
+  },
+  {
+   "type": "library",
+   "name": "httptools",
+   "version": "0.9.0",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/httptools@0.9.0"
+  },
+  {
+   "type": "library",
+   "name": "httpx",
+   "version": "0.29.0",
+   "licenses": [
+    {
+     "license": {
+      "name": "BSD-3-Clause"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/httpx@0.29.0"
+  },
+  {
+   "type": "library",
+   "name": "idna",
+   "version": "3.22",
+   "licenses": [
+    {
+     "license": {
+      "name": "BSD-3-Clause"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/idna@3.22"
+  },
+  {
+   "type": "library",
+   "name": "opentelemetry-api",
+   "version": "1.46.2",
+   "licenses": [
+    {
+     "license": {
+      "name": "Apache-2.0"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/opentelemetry-api@1.46.2"
+  },
+  {
+   "type": "library",
+   "name": "pydantic",
+   "version": "2.14.4",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/pydantic@2.14.4"
+  },
+  {
+   "type": "library",
+   "name": "pydantic-settings",
+   "version": "2.16.4",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/pydantic-settings@2.16.4"
+  },
+  {
+   "type": "library",
+   "name": "pydantic_core",
+   "version": "2.50.5",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/pydantic_core@2.50.5"
+  },
+  {
+   "type": "library",
+   "name": "python-dotenv",
+   "version": "1.2.4",
+   "licenses": [
+    {
+     "license": {
+      "name": "BSD-3-Clause"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/python-dotenv@1.2.4"
+  },
+  {
+   "type": "library",
+   "name": "python-multipart",
+   "version": "0.0.37",
+   "licenses": [
+    {
+     "license": {
+      "name": "Apache-2.0"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/python-multipart@0.0.37"
+  },
+  {
+   "type": "library",
+   "name": "starlette",
+   "version": "1.11.2",
+   "licenses": [
+    {
+     "license": {
+      "name": "BSD-3-Clause"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/starlette@1.11.2"
+  },
+  {
+   "type": "library",
+   "name": "typing-inspection",
+   "version": "0.4.5",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/typing-inspection@0.4.5"
+  },
+  {
+   "type": "library",
+   "name": "typing_extensions",
+   "version": "4.16.0",
+   "licenses": [
+    {
+     "license": {
+      "name": "PSF-2.0"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/typing_extensions@4.16.0"
+  },
+  {
+   "type": "library",
+   "name": "tzdata",
+   "version": "2026.6",
+   "licenses": [
+    {
+     "license": {
+      "name": "Apache-2.0"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/tzdata@2026.6"
+  },
+  {
+   "type": "library",
+   "name": "uvicorn",
+   "version": "0.58.0",
+   "licenses": [
+    {
+     "license": {
+      "name": "BSD-3-Clause"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/uvicorn@0.58.0"
+  },
+  {
+   "type": "library",
+   "name": "uvloop",
+   "version": "0.24.0",
+   "licenses": [
+    {
+     "license": {
+      "name": "Apache Software License; MIT License"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/uvloop@0.24.0"
+  },
+  {
+   "type": "library",
+   "name": "watchfiles",
+   "version": "1.3.0",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT; MIT License"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/watchfiles@1.3.0"
+  },
+  {
+   "type": "library",
+   "name": "websockets",
+   "version": "17.4",
+   "licenses": [
+    {
+     "license": {
+      "name": "BSD-3-Clause"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/websockets@17.4"
+  },
+  {
+   "type": "library",
+   "name": "r4pm (optional cross-check)",
+   "version": "0.7.1",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT OR Apache-2.0 (LICENSE-MIT and LICENSE-APACHE shipped in the wheel; metadata License field empty)"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/r4pm@0.7.1"
+  },
+  {
+   "type": "library",
+   "name": "js-tokens",
+   "version": "4.0.0",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "purl": "pkg:npm/js-tokens@4.0.0"
+  },
+  {
+   "type": "library",
+   "name": "loose-envify",
+   "version": "1.4.0",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "purl": "pkg:npm/loose-envify@1.4.0"
+  },
+  {
+   "type": "library",
+   "name": "react",
+   "version": "18.3.1",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "purl": "pkg:npm/react@18.3.1"
+  },
+  {
+   "type": "library",
+   "name": "react-dom",
+   "version": "18.3.1",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "purl": "pkg:npm/react-dom@18.3.1"
+  },
+  {
+   "type": "library",
+   "name": "scheduler",
+   "version": "0.23.2",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "purl": "pkg:npm/scheduler@0.23.2"
+  }
+ ]
+}

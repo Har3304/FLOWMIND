@@ -263,6 +263,20 @@ def s_simulation(db, ws, r, prior):
         raise StopRun(str(e)) from e
     s["skipped"] = False
     s["histogram"] = _hist([c["observed_cycle_h"] for c in s["cases"]], [c["modeled_cycle_h"] for c in s["cases"]])
+    # separate queue view (stochastic, paired replications); inputs taken from the logged events
+    focus = a["rework"]["activity"]
+    loop = next((e for e in a["edges"] if e["is_loop"] and e["source"] == focus), None)
+    into = [e for e in a["edges"] if e["target"] == focus and not e["is_loop"]]
+    t0 = min((p["start"] for p in a["per_case"]), default=None)
+    if loop and into and t0:
+        from datetime import datetime
+        base_t = datetime.fromisoformat(t0)
+        arr = sorted((datetime.fromisoformat(p["start"]) - base_t).total_seconds() / 3600 for p in a["per_case"])
+        frac = pol.get("fraction", 0.5) if pol.get("kind") == "reduce_rework_wait" else 0.5
+        s["queue_view"] = sim.queue_sim(arr, [max(0.05, into[0]["mean_wait_h"]["value"])], a["rework"]["affected_share"]["value"], [loop["mean_wait_h"]["value"]],
+                                        int(r.params.get("servers", 2)), 1.0 - frac, seed=int(r.params.get("seed", 1)), replications=40)
+    else:
+        s["queue_view"] = {"skipped": True, "reason": "no loop edge to model"}
     s["followup"] = None
     if r.followup_version_id:
         fv = db.get(DatasetVersion, r.followup_version_id)

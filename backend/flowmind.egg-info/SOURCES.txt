@@ -1,13 +1,18 @@
 pyproject.toml
 flowmind/__init__.py
+flowmind/api.py
 flowmind/cli.py
 flowmind/config.py
 flowmind/db.py
 flowmind/demo.py
 flowmind/engine.py
 flowmind/ingest.py
+flowmind/llm.py
 flowmind/models.py
+flowmind/present.py
+flowmind/runs.py
 flowmind/security.py
+flowmind/service.py
 flowmind/sim.py
 flowmind.egg-info/PKG-INFO
 flowmind.egg-info/SOURCES.txt
@@ -15,3 +20,5 @@ flowmind.egg-info/dependency_links.txt
 flowmind.egg-info/requires.txt
 flowmind.egg-info/top_level.txt
 tests/test_acceptance.py
+tests/test_api.py
+tests/test_browser.py

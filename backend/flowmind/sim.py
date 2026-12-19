@@ -86,3 +86,55 @@ def compare_followup(sim: dict, followup_analysis: dict) -> dict:
         "followup_affected_share": fa["affected_share"],
         "caveat": "A later period can differ for reasons unrelated to the change (volume, mix, staffing).",
     }
+
+
+def queue_sim(arrivals_h: list[float], service_h: list[float], rework_prob: float, return_delay_h: list[float], servers: int,
+              delay_factor: float, seed: int = 1, replications: int = 50) -> dict:
+    """Separate stochastic view: an approval station with `servers` reviewers and a re-entry loop.
+
+    Paired replications with common random numbers: each replication draws one set of service times,
+    rework decisions and return delays, and runs baseline (factor 1.0) and intervention (delay_factor)
+    on that same draw. Calibration against the real queue has not been validated; treat as a sketch.
+    """
+    import heapq
+
+    if not arrivals_h or not service_h or servers < 1:
+        return {"skipped": True, "reason": "not enough data for a queue model"}
+
+    def one(rng: random.Random, factor: float) -> float:
+        draws = [(rng.choice(service_h), rng.random() < rework_prob, rng.choice(return_delay_h) if return_delay_h else 0.0, rng.choice(service_h)) for _ in arrivals_h]
+        jobs = [(t, i, 0) for i, t in enumerate(arrivals_h)]
+        heapq.heapify(jobs)
+        free = [0.0] * servers
+        heapq.heapify(free)
+        done_first: dict[int, float] = {}
+        total = 0.0
+        while jobs:
+            t, i, k = heapq.heappop(jobs)
+            start = max(t, heapq.heappop(free))
+            end = start + (draws[i][0] if k == 0 else draws[i][3])
+            heapq.heappush(free, end)
+            if k == 0:
+                done_first[i] = end
+                if draws[i][1]:
+                    heapq.heappush(jobs, (end + draws[i][2] * factor, i, 1))
+            else:
+                total += end - done_first[i]
+        return total
+
+    diffs, base, inter = [], [], []
+    for r in range(replications):
+        b = one(random.Random(seed * 100003 + r), 1.0)
+        v = one(random.Random(seed * 100003 + r), delay_factor)
+        base.append(b)
+        inter.append(v)
+        diffs.append(b - v)
+    diffs.sort()
+    n = len(diffs)
+    mean = sum(diffs) / n
+    return {"skipped": False, "servers": servers, "replications": replications, "seed": seed, "paired": True, "warm_up": "none: the observed arrival sequence is replayed from an empty system",
+            "baseline_loop_case_hours": est(sum(base) / n, "case-hours", "queue model, mean over replications"),
+            "intervention_loop_case_hours": est(sum(inter) / n, "case-hours", "queue model, mean over replications"),
+            "reduction_case_hours": est(mean, "case-hours", "mean paired difference"),
+            "reduction_interval_95": est([diffs[int(0.025 * n)], diffs[max(0, int(0.975 * n) - 1)]], "case-hours", "percentiles of paired differences"),
+            "caveat": "Queue calibration is unvalidated: service times and return delays are resampled from the log, and reviewer count is an assumption."}

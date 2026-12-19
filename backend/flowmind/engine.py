@@ -119,6 +119,15 @@ def analyze(events: list[Ev], end_activities: list[str], focus_activity: str | N
             if b.activity in seen:
                 back_edges[k] += 1
 
+    act_counts = Counter(e.activity for c in done for e in c.events)
+    order: dict[str, list[float]] = defaultdict(list)
+    for c in done:
+        firsts: dict[str, int] = {}
+        for i, e in enumerate(c.events):
+            firsts.setdefault(e.activity, i)
+        for a, i in firsts.items():
+            order[a].append(i)
+    rank = {a_: statistics.fmean(v) for a_, v in order.items()}
     edges = []
     for (a, b), cnt in sorted(dfg.items(), key=lambda kv: (-kv[1], kv[0])):
         w = edge_waits[(a, b)]
@@ -129,17 +138,9 @@ def analyze(events: list[Ev], end_activities: list[str], focus_activity: str | N
             "mean_wait_h": q("calculated", statistics.fmean(w) if w else 0.0, "hours", "mean(completion[b]-completion[a])"),
             "median_wait_h": q("calculated", statistics.median(w) if w else 0.0, "hours", "median(completion[b]-completion[a])"),
             "total_wait_h": q("calculated", sum(w), "case-hours", "sum(completion[b]-completion[a])"),
-            "is_loop": back_edges[(a, b)] > 0,
-            "loop_count": q("observed", int(back_edges[(a, b)]), "transitions", "trace scan: target already seen in case"),
+            "is_loop": rank[b] <= rank[a],
+            "loop_count": q("observed", int(cnt) if rank[b] <= rank[a] else 0, "transitions", "transitions that return to an earlier or the same step"),
         })
-    act_counts = Counter(e.activity for c in done for e in c.events)
-    order: dict[str, list[float]] = defaultdict(list)
-    for c in done:
-        firsts: dict[str, int] = {}
-        for i, e in enumerate(c.events):
-            firsts.setdefault(e.activity, i)
-        for a, i in firsts.items():
-            order[a].append(i)
     nodes = [
         {"id": a, "count": q("observed", int(k), "events", "event count"), "rank": statistics.fmean(order[a]),
          "is_start": a in starts, "is_end": a in ends_}

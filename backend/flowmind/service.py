@@ -415,3 +415,5 @@ def wipe_workspace_data(db: Session, ws: Workspace):
     for model in (ProjectionRecord, Scenario, Approval, Action, ReviewEntry, Run, ReviewedModel, RowIssue, Event, DatasetVersion, Dataset, SourceFile):
         db.execute(delete(model).where(model.workspace_id == ws.id))
     db.flush()
+    import shutil
+    shutil.rmtree(Path(get_settings().data_dir) / "originals" / ws.id, ignore_errors=True)  # stored originals go with the data

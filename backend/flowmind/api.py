@@ -565,6 +565,12 @@ async def run_events_sse(run_id: str, after: int = 0, last_event_id: str | None 
 @app.get("/api/ws/{ws_id}/runs/{run_id}/cases/{alias}")
 def case_trace(run_id: str, alias: str, c: Ctx = Depends(viewer)):
     r = get_run(c.db, c.ws.id, run_id)
+    if c.presenter:  # presenter view only knows ordinal labels; real aliases are not accepted
+        steps = {s.name: s.output for s in c.db.scalars(select(RunStep).where(RunStep.run_id == r.id)).all()}
+        back = {v: k for k, v in present.alias_map(r.result or {"steps_done": steps}).items()}
+        if alias not in back:
+            raise HTTPException(404, "not found")
+        alias = back[alias]
     tr = engine.case_trace(service.events_for(c.db, c.ws.id, r.version_id), alias)
     if not tr:
         raise HTTPException(404, "not found")
