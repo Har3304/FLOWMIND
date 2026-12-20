@@ -46,6 +46,7 @@ class Investigation:
         self.events, self.ends, self.spec, self.approved = events, end_activities, model_spec, approved_policies
         self.objective, self.seed, self.stats = objective, seed, stats or {}
         self.analysis = None
+        self._unrecognised = classify(objective) == "general"
         self.state = {"objective": objective, "intent": classify(objective), "steps": [], "findings": {}, "hypotheses": [], "simulations": [], "evidence_requests": [],
                       "validation": None, "recommendation": None, "summary": None,
                       "usage": {"model_calls": 0, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "cost_known": True, "invalid_model_actions": 0, "duration_ms": 0.0}}
@@ -243,6 +244,11 @@ class Investigation:
         self.state["usage"]["duration_ms"] += dur
         return res
 
+    def note_unrecognised(self, planner_name: str):
+        """Offline, an objective that matches no known intent gets the default investigation; say so."""
+        if self._unrecognised and planner_name == "rules":
+            self.state["objective_note"] = "The offline planner did not recognise this objective and ran its default investigation. It matches keywords only; a model planner is needed to interpret free text."
+
     def done_tools(self):
         return [(s["tool"], json.dumps(s["args"], sort_keys=True)) for s in self.state["steps"]]
 
@@ -435,6 +441,7 @@ def _json(text: str):
 
 def investigate(inv: Investigation, planner, max_steps: int = 14, on_step=None) -> dict:
     t0 = time.perf_counter()
+    inv.note_unrecognised(planner.name)
     while len(inv.state["steps"]) < max_steps:
         nxt = planner.next(inv)
         if not nxt:

@@ -59,7 +59,7 @@ async def lifespan(app: FastAPI):
     migrate()
     runs.mark_interrupted()
     with session_scope() as db:  # expired demo workspaces are removed, with their data
-        for ws in db.scalars(select(Workspace).where(Workspace.kind == "demo", Workspace.expires_at < datetime.now(timezone.utc))).all():
+        for ws in db.scalars(select(Workspace).where(Workspace.expires_at.is_not(None), Workspace.expires_at < datetime.now(timezone.utc))).all():
             service.wipe_workspace_data(db, ws)
             db.delete(ws)
     yield
@@ -185,8 +185,6 @@ class WsPatch(Strict):
 def current_user(request: Request, authorization: str | None = Header(None), db: Session = Depends(get_db)) -> User:
     st = get_settings()
     key = "authfail:" + client_key(request)
-    if not LIMITS.hit(key, st.auth_fail_limit, count=False):
-        raise HTTPException(429, "too many failed sign-in attempts; wait a minute", headers={"Retry-After": "60"})
     if not authorization or not authorization.lower().startswith("bearer "):
         raise HTTPException(401, "sign in required")
     u = db.scalar(select(User).where(User.token_hash == hash_token(authorization[7:].strip())))
@@ -194,7 +192,9 @@ def current_user(request: Request, authorization: str | None = Header(None), db:
     if exp is not None and exp.tzinfo is None:
         exp = exp.replace(tzinfo=timezone.utc)
     if not u or u.revoked or (exp is not None and exp < datetime.now(timezone.utc)):
-        LIMITS.hit(key, st.auth_fail_limit)
+        # Only failed attempts are throttled: a valid token is never locked out by someone else's guesses.
+        if not LIMITS.hit(key, st.auth_fail_limit):
+            raise HTTPException(429, "too many failed sign-in attempts; wait a minute", headers={"Retry-After": "60"})
         raise HTTPException(401, "sign in required" if not u else "this access token has expired or was revoked")
     return u
 
@@ -308,7 +308,12 @@ class NameIn(Strict):
 @app.post("/api/workspaces")
 def new_workspace(b: NameIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
     """A fresh workspace is always empty. Sample records are never placed in it."""
+    owned = db.scalar(select(func.count()).select_from(Membership).where(Membership.user_id == user.id)) or 0
+    if user.is_demo and owned >= 2:
+        raise HTTPException(429, "a demo visitor can create one extra workspace; sign in with a full account for more")
     ws = service.create_workspace(db, b.name, "standard", user)
+    if user.is_demo:  # a demo visitor's workspace expires with the demo and keeps the demo ceilings
+        ws.expires_at = user.token_expires_at
     db.commit()
     return ws_json(ws, "admin")
 
@@ -387,7 +392,7 @@ def audit_log(c: Ctx = Depends(admin)):
 
 def demo_guard(c: Ctx, what: str):
     """Public demo workspaces have hard resource ceilings."""
-    if c.ws.kind != "demo":
+    if c.ws.kind != "demo" and not c.user.is_demo:
         return
     st = get_settings()
     if what == "dataset" and (c.db.scalar(select(func.count()).select_from(Dataset).where(Dataset.workspace_id == c.ws.id)) or 0) >= st.demo_max_datasets:
@@ -431,7 +436,7 @@ def source_json(s: SourceFile, presenter: bool) -> dict:
 
 @app.post("/api/ws/{ws_id}/sources")
 async def upload_source(file: UploadFile = File(...), c: Ctx = Depends(analyst)):
-    mx = get_settings().demo_max_upload_bytes if c.ws.kind == "demo" else get_settings().max_upload_bytes
+    mx = get_settings().demo_max_upload_bytes if (c.ws.kind == "demo" or c.user.is_demo) else get_settings().max_upload_bytes
     data = await file.read(mx + 1)
     if len(data) > mx:
         raise HTTPException(413, f"file is larger than {mx} bytes")

@@ -421,7 +421,7 @@
   },
   {
    "type": "library",
-   "name": "r4pm (optional cross-check)",
+   "name": "r4pm",
    "version": "0.7.1",
    "licenses": [
     {

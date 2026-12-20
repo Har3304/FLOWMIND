@@ -7,15 +7,15 @@ PM4Py (AGPL-3.0-or-later since 2.7.12) is no longer imported, installed or liste
 
 - Discovery (directly-follows graph, variants, rework, waits): in-house trace scan, checked against a second Counter-based implementation on every run.
 - Conformance: in-house optimal alignment by dynamic programming, exact for the supported model class (a sequence of steps, each required or optional). Validated against hand-prepared expected costs (`test_alignment_against_hand_prepared_expectations`).
-- **Lost with PM4Py:** process-model discovery (inductive miner) and alignments on arbitrary Petri nets (loops, parallel branches, choices). Not replaced.
+- **Restored without PM4Py (19 Dec, later):** process-model discovery (Inductive Miner) and alignments on Petri nets with branches, loops, optional and parallel steps, both through r4pm.
 
 ## r4pm evaluation
 - Version tested: 0.7.1 (wheel from PyPI, Linux x86-64, Python 3.13).
 - Licence: wheel ships LICENSE-MIT and LICENSE-APACHE (dual, at your option); the metadata `License` field is empty, so automated scanners report it as unknown.
 - Transitive Python dependencies: none required. Optional extras `pm4py`, `polars`, `progress`, `test` are **not** installed. It is a compiled Rust extension; the wheel includes its own Rust dependency SBOM (`r4pm-0.7.1.dist-info/sboms/`), **not reviewed line by line here**.
 - Capabilities observed: A* alignments on an accepting Petri net passed as JSON, fitness, precision, inductive-miner and Alpha+++ discovery bindings (seen in its binding list; only alignments were exercised).
-- Result: on the fixture variants and hand-made cases, r4pm alignment costs equal the in-house costs. It is used as an **optional cross-check** (`pip install r4pm`); each run reports whether the cross-check ran and agreed. Optimal alignments are not unique, so the in-house engine with fixed tie-breaking produces the explanations.
-- Suitable as the route to general Petri-net conformance and model discovery later; that integration is not built.
+- Result: on the fixture variants and hand-made cases, r4pm alignment costs equal the in-house costs. **r4pm is now a required dependency**: it performs model discovery, tree-model alignments, fitness and precision. For plain sequence models the in-house engine still produces the explanations and r4pm cross-checks the cost.
+- Alpha+++ is present in r4pm's binding list but is not used or evaluated here.
 
 ## Python runtime dependencies (32 packages; copyleft found: 0)
 
@@ -43,7 +43,7 @@ PM4Py (AGPL-3.0-or-later since 2.7.12) is no longer imported, installed or liste
 | python-dotenv | 1.2.4 | BSD-3-Clause |
 | python-multipart | 0.0.37 | Apache-2.0 |
 | PyYAML | 6.0.5 | MIT; MIT License |
-| r4pm (optional cross-check) | 0.7.1 | MIT OR Apache-2.0 (LICENSE-MIT and LICENSE-APACHE shipped in the wheel; metadata License field empty) |
+| r4pm | 0.7.1 | MIT OR Apache-2.0 (LICENSE-MIT and LICENSE-APACHE shipped in the wheel; metadata License field empty) |
 | SQLAlchemy | 2.1.10 | MIT |
 | starlette | 1.11.2 | BSD-3-Clause |
 | typing-inspection | 0.4.5 | MIT |

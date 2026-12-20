@@ -448,8 +448,10 @@ def conformance_tree(events: list[Ev], spec: dict) -> dict:
                 devs.append({"type": "unmodelled_step", "activity": act, "explanation": f"'{act}' is not part of the reviewed model."})
             elif act in model_only:
                 devs.append({"type": "out_of_order", "activity": act, "explanation": f"'{act}' was logged, but at a position the reviewed model does not allow."})
+            elif cnt[act] > 1:
+                devs.append({"type": "repeated_step", "activity": act, "explanation": f"'{act}' was logged {cnt[act]} times; the reviewed model does not allow that many on this path."})
             else:
-                devs.append({"type": "repeated_step", "activity": act, "explanation": f"'{act}' was logged {cnt[act]} time(s); the reviewed model does not allow this occurrence (extra or repeated)."})
+                devs.append({"type": "step_not_allowed_on_this_path", "activity": act, "explanation": f"'{act}' is in the model but not on the path this case took (for example, the other branch of a choice was also taken)."})
         for act in sorted(set(model_only) - set(log_only)):
             devs.append({"type": "required_step_not_logged", "activity": act,
                          "explanation": f"The model requires '{act}' on this path and no matching event exists in the log. The log cannot say whether the step was skipped or just not recorded."})

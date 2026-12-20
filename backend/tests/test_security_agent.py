@@ -44,8 +44,10 @@ def test_member_removal_revokes_access(client, demo_ws):
 
 
 def test_auth_rate_limit_and_demo_rate_limit(client):
+    good = auth(client.post("/api/demo/session").json()["token"])
     codes = [client.get("/api/me", headers=auth(f"fm_wrong{i}")).status_code for i in range(13)]
     assert codes[:10] == [401] * 10 and codes[10:] == [429] * 3
+    assert client.get("/api/me", headers=good).status_code == 200  # audit finding F-04: a valid token is not locked out by others' failures
     from flowmind.security import LIMITS
     LIMITS.reset()
     made = [client.post("/api/demo/session").status_code for _ in range(8)]
@@ -259,3 +261,33 @@ def test_every_workspace_route_refuses_another_tenant(client, demo_ws):
             assert client.request(m, url, json={} if m in ("POST", "PUT", "PATCH") else None).status_code == 401, (m, path)
             seen += 1
     assert seen >= 35
+
+
+def test_demo_visitor_cannot_escape_demo_ceilings(client, demo_ws, monkeypatch):
+    """Audit finding F-03: extra workspaces created by a demo visitor are capped and keep the demo limits."""
+    from flowmind import config
+    h = demo_ws["h"]
+    w = client.post("/api/workspaces", json={"name": "one"}, headers=h)
+    assert w.status_code == 200 and w.json()["expires_at"]
+    assert client.post("/api/workspaces", json={"name": "two"}, headers=h).status_code == 429
+    monkeypatch.setattr(config.get_settings(), "demo_max_upload_bytes", 100)
+    big = client.post(f"/api/ws/{w.json()['id']}/sources", files={"file": ("a.csv", io.BytesIO(b"a,b\n" + b"1,2\n" * 100), "text/csv")}, headers=h)
+    assert big.status_code == 413
+
+
+def test_unrecognised_objective_is_flagged_offline():
+    st = run_rules(log(), "Quelle est la couleur du ciel ?")
+    assert st["intent"] == "general" and "did not recognise" in st["objective_note"]
+    assert "objective_note" not in run_rules(log(), "Why are orders slow?")
+
+
+def test_choice_violation_is_not_called_a_repeat():
+    """Audit finding F-05: taking both branches of a choice is 'not allowed on this path', not a repeat."""
+    import pytest
+    pytest.importorskip("r4pm")
+    from test_acceptance import TREE, _ev
+
+    from flowmind import engine
+    c = engine.conformance(_ev([("R", "V", "A", "F", "P", "Q", "Close")]), {"tree": TREE, "end_activities": ["Close"]})
+    kinds = {(d["type"], d["activity"]) for d in c["variants"][0]["deviations"]}
+    assert kinds == {("step_not_allowed_on_this_path", "F")} or kinds == {("step_not_allowed_on_this_path", "P"), ("step_not_allowed_on_this_path", "Q")}
