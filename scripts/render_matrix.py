@@ -14,13 +14,14 @@ def stats(rows):
             "blocked": c(lambda r: r["verification"] == "blocked"), "not_run": c(lambda r: r["verification"] == "not run")}
 
 
-orig = [r for r in R if int(r["id"][2:]) < 200]
-new = [r for r in R if int(r["id"][2:]) >= 200]
-C = {"all": stats(R), "original 90": stats(orig), "added 19 Dec (advanced brief)": stats(new), **{p: stats([r for r in R if r["priority"] == p]) for p in ("critical", "core", "enhancement")}}
+orig = [r for r in R if r["id"][0] == "R" and int(r["id"][2:]) < 200]
+new = [r for r in R if r["id"][0] == "R" and int(r["id"][2:]) >= 200]
+added = [r for r in R if r["id"][0] == "A"]
+C = {"all": stats(R), "original 90": stats(orig), "added 19 Dec (advanced brief)": stats(new), "added by the audit": stats(added), **{p: stats([r for r in R if r["priority"] == p]) for p in ("critical", "core", "enhancement")}}
 J["counts"] = C
 (root / "docs/requirements.json").write_text(json.dumps(J, indent=1))
 md = ["# Requirements matrix", "", f"Self-assessed at commit `{J['commit']}`; see AUDIT_REPORT.md for the fresh-context audit of these claims. Statuses: implementation = implemented / partial / missing; verification = pass / fail / not run / blocked. A mock never counts as live verification.", "",
-      "## Denominator", f"The first register had 90 requirements (R-001 to R-124) and was written after the first build. It is preserved. {len(new)} requirements (R-201 to R-294) were added for the advanced brief of 19 December. Total {len(R)}. Nothing was removed. One item stays enumerated as not applicable (R-091, OMNI adapter).", "",
+      "## Denominator", f"The first register had 90 requirements (R-001 to R-124) and was written after the first build. It is preserved. {len(new)} requirements (R-201 to R-294) were added for the advanced brief of 19 December. The audit found four omitted requirements, added as A-01 to A-04. Total {len(R)}. Nothing was removed. Classifications below follow the audit; where a defect was fixed afterwards the row says so and says it was not re-audited. One item stays enumerated as not applicable (R-091, OMNI adapter).", "",
       "## Audit trail of reclassified original requirements", "", "| ID | Was | Now | Reason |", "|---|---|---|---|"]
 md += [f"| {t['id']} | {t['from']} | {t['to']} | {t['why']} |" for t in J.get("trail", [])]
 md += ["", "## Counts", "", "| Level | N | Implemented I | Verified V | Partial | Missing | Failed | Blocked | Not run |", "|---|---|---|---|---|---|---|---|---|"]

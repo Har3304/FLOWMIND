@@ -15,16 +15,16 @@ Click **Open the demo**. No account, no key, no network call. Command line only:
 ## Measured outcome (synthetic fixture, seed 20261219, Linux)
 100 completed orders · 20 repeat approval (20%) · 120 approval events · 960 extra case-hours (calculated) · halving the loop wait models a 480 case-hour reduction (estimate; 95% case-bootstrap interval 312–672). Case-hours are elapsed time, not labour and not savings.
 
-Tests at commit 0102df6: 51 backend and browser tests passed, 98 theme tests passed, lint and type checks clean. Requirement coverage: 79/90 implemented, 74/90 verified.
+Tests: 72 backend and browser tests pass on three consecutive runs; 98 theme tests pass. Requirement coverage after an independent AI audit and follow-up fixes: 122/151 implemented, 109/151 verified (the auditor's own figures: 116/151 and 103/151).
 
 ## Limitations — read before relying on it
-- **Prototype.** Bearer-token sign-in only: no SSO, MFA, token expiry or rate limiting.
-- **Untested:** Windows, Docker build, CI, PostgreSQL, any live model provider (mocked only).
-- **Conformance** covers a sequence of required and optional steps. No loops, branches or parallel steps in the reviewed model; no automatic model discovery (lost when PM4Py was removed).
-- **Simulation** changes one wait and holds everything else fixed. The queue view is an unvalidated sketch.
-- **Benchmark** is synthetic and partly tautological (`docs/benchmark-report.md`). No competitor was tested.
-- **FLOWMIND has no licence yet**: the owner has not chosen one.
-- Full list: `COMPLETION_REPORT.md`. Continue from: `STATUS.md`.
+- **No model has ever been called.** The Investigate page works offline with a rule planner; the model planner is tested with a scripted mock only. Do not describe this as proven agentic AI.
+- **Untested:** Windows, Docker build, CI, PostgreSQL, the GitHub push scripts.
+- **Security:** tokens expire and can be revoked, requests are limited and audited, but there is no single sign-on and limits are per process.
+- **Models:** sequence, choice, parallel, loop and optional steps. Not supported: an activity appearing twice in one model, inclusive choice, data conditions. One end step is assumed unless configured.
+- **Evaluation** is synthetic and by the same author; on the one public log discovery did not beat a simple baseline on fitness (`docs/evaluation-report.md`).
+- **FLOWMIND has no licence yet**: the owner has not chosen one. Keep the repository private.
+- Full list: `COMPLETION_REPORT.md` and `AUDIT_REPORT.md`. Continue from: `STATUS.md`. Upload: `GITHUB_UPLOAD.md`.
 
 ## Where things are
 `backend/flowmind` engine, API, runs · `frontend/src` web app · `docs/` architecture, data contracts, threat model, competition, licensing, pilot plan, demo script, OpenAPI · `docs/verification/` logs, screenshots, raw results · `sbom.cdx.json`.

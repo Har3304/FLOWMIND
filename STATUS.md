@@ -1,24 +1,28 @@
-# FLOWMIND status — 19 December 2026, commit 0102df6 (+ documentation commit)
+# FLOWMIND status — 20 December 2026
 
-**Readiness: demo-ready for an offline, synthetic-data demonstration on Linux. Not a pilot candidate.** Details and evidence: `COMPLETION_REPORT.md`.
+**Readiness: demo-ready for an offline, synthetic-data demonstration on Linux. Not a pilot candidate. Genuine model-driven agentic functionality is not claimed.** Evidence: `COMPLETION_REPORT.md`; independent check: `AUDIT_REPORT.md`.
+
+Coverage after the audit and the fixes that followed: 122/151 implemented, 109/151 verified. The auditor's own figures were 116/151 and 103/151.
 
 ## Done
-Ingestion (CSV, XES, read-only SQLite), in-house discovery and alignment conformance (PM4Py removed), policy and queue simulation, projection records, approvals bound to input, three modes, seven-role runs with checkpoints and event stream, provider adapter, FastAPI with tenant and role checks, React app with seven sections, Ask panel, presenter view, six-preset appearance studio, exports, benchmark, licence audit and bill of materials.
+Import (CSV, XES, read-only SQLite); in-house graph, variants and rework; model discovery and tree-model conformance through r4pm (no PM4Py); policy and queue simulation; projection records; approvals bound to input; three modes; seven-step runs; adaptive investigations with an offline rule planner and a model planner; expiring, revocable tokens, rate limits, demo ceilings and an audit log; web app with eight sections, Ask panel, presenter view and a six-preset appearance studio; evaluation on hand-written ground truth and one public log; licence audit and bill of materials; GitHub push scripts.
 
-## Open risks (highest first)
-1. Authentication is prototype-grade (bearer tokens, no expiry, no rate limit on the public demo endpoint).
-2. Never run: Windows, Docker image, CI workflow, PostgreSQL, any live model call.
-3. Conformance model class is narrow; process-model discovery is missing.
-4. Self-audited; no independent verification. Requirements register was written after the build.
-5. FLOWMIND's own licence is undecided.
+## Open risks, highest first
+1. No model provider has ever been called. The model planner is mock-tested only; the offline planner is a fixed rule policy.
+2. Never executed: Windows, Docker, PostgreSQL, CI, the GitHub push scripts.
+3. No single sign-on; tokens in browser session storage; in-memory rate limits.
+4. One end step is assumed by default, which mislabels complete cases on real logs.
+5. Evidence is synthetic and same-author; fixes made after the audit were not re-audited.
+6. FLOWMIND has no licence: the owner has not chosen one.
 
 ## Resume
 ```
-python3 -m venv .venv && .venv/bin/pip install -e "backend[dev]" "r4pm>=0.7"
+python3 -m venv .venv && .venv/bin/pip install -r backend/requirements.lock && .venv/bin/pip install -e "backend[dev]"
 (cd frontend && npm ci && npm run test && npm run build)
-(cd backend && ../.venv/bin/python -m pytest -q)        # expect 51 passed (browser tests need Chrome)
+(cd backend && ../.venv/bin/python -m pytest -q)        # expect 72 passed (browser tests need Chrome)
 (cd backend && ../.venv/bin/uvicorn flowmind.api:app --port 8000)
+python scripts/evaluate.py [public.xes] ; python scripts/render_matrix.py
 ```
-Reset the demo: Settings → Reset demo, or `POST /api/ws/{id}/demo/reset`. Benchmark: `python scripts/benchmark.py`.
+Push to GitHub: see `GITHUB_UPLOAD.md`.
 
-**Continuation prompt:** "In the FLOWMIND repository, run `docker compose up --build` and `scripts/setup.ps1` on Windows 11; record results in docs/verification/, fix what fails, and update R-082 and R-101 in docs/REQUIREMENTS_MATRIX.md. Then run one bounded live Hugging Face call with a supplied key and update R-084."
+**Continuation prompt:** "In the FLOWMIND repository, put a Hugging Face model and key in an untracked .env (FLOWMIND_LLM_PROVIDER=huggingface), switch a workspace to assisted mode, run one investigation with planner=model, save its state and usage under docs/verification/, compare it with the rules planner on the same data, and update R-229 and R-286. Then run docker compose up --build and scripts/setup.ps1 on Windows and update R-282 and R-283."
